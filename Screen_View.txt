@@ -87,7 +87,23 @@ Screens:
                   AlignInContainer: =AlignInContainer.Start
                   BorderColor: =RGBA(245, 245, 245, 1)
                   Height: =Parent.Height-Parent.PaddingTop-Parent.PaddingBottom
-                  Items: =colProjects
+                  Items: |+
+                    =//colProjects
+                    With(
+                        {
+                            VotedIDs: Filter(colVotes, VoterNameEmail = UserNameRef).ProjectID
+                        },
+                        Switch(
+                            Dropdown_colVotesSelector_ByRecordExist.Selected.Value,
+                            "All",
+                                colProjects,
+                            "Answered",
+                                Filter(colProjects, ProjectID in VotedIDs),
+                            "Unanswered",
+                                Filter(colProjects, !(ProjectID in VotedIDs)),
+                            colProjects 
+                        )
+                    )
                   TemplateSize: =Image_GalleryView.Height *2+10
                   Width: =769.68
                   WrapCount: =Gallery_View_WrapCount
@@ -1033,7 +1049,7 @@ Screens:
                         PaddingRight: =8
                         PaddingTop: =8
                       Children:
-                        - Dropdown2:
+                        - Dropdown_colVotesSelector_ByRecordExist:
                             Control: Classic/DropDown@2.3.1
                             Properties:
                               BorderColor: =RGBA(245, 245, 245, 1)
@@ -1052,6 +1068,7 @@ Screens:
                               HoverBorderColor: =RGBA(16, 110, 190, 1)
                               HoverColor: =RGBA(50, 49, 48, 1)
                               HoverFill: =RGBA(245, 245, 245, 1)
+                              Items: =["All", "Answered", "Unanswered"]
                               Items.Value: =Value
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
