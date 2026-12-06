@@ -29,5 +29,45 @@ ClearCollect(
     )
 );
 
-Set(Gallery_View_WrapCount,2);
+ClearCollect(
+    colVotes,
+    ForAll(
+        Sequence(30),
+        {
+            VoteID: Value,
+            ProjectID: RandBetween(1, 10),
+            VoterNameEmail: "User" & RandBetween(1, 5) & "@example.com",
+            Score1: RandBetween(1, 5),
+            Score2: RandBetween(1, 5),
+            Score3: RandBetween(1, 5),
+            Score4: RandBetween(1, 5),
+            Score5: RandBetween(1, 5),
+            Comment: "This is a sample comment for vote number " & Value,
+            VoteDate: DateAdd(Now(), -RandBetween(0, 3600 * 24 * 7), TimeUnit.Minutes)
+        }
+    )
+);
 
+ClearCollect(
+    colLabelText,
+    {ID: 1, TextLabel: "Label1"},
+    {ID: 2, TextLabel: "Label2"},
+    {ID: 3, TextLabel: "Label3"},
+    {ID: 4, TextLabel: "Label4"},
+    {ID: 5, TextLabel: "Label5"}
+);
+
+Set(
+    tableScore,
+    Table(
+        {Value: "-"},
+        {Value: "1"},
+        {Value: "2"},
+        {Value: "3"},
+        {Value: "4"},
+        {Value: "5"}
+    )
+);
+
+Set(Gallery_View_WrapCount,2);
+Set(UserNameRef,"User1@example.com");
