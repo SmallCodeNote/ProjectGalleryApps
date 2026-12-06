@@ -1,0 +1,33 @@
+ClearCollect(
+    colProjects,
+    ForAll(
+        Sequence(10),
+        {
+            ProjectID: Value,
+            Class: Switch(Trunc(Rand() * 3) + 1, 1, "Prompt", 2, "Plugin", 3, "Agent"),
+            Category: If(Mod(Value, 2) = 0, "Support, Information Search", "Information Search, Agent"),
+            Title: "Project_" & Text(Value, "000"),
+            Summary: "This is a dummy summary for Project #" & Value & ". It provides a brief description of the project content.",
+            Detail: "This is a detailed description area." & Char(10) & "Sample text for multi-line display check. " & Char(10) & "In actual operation, longer descriptive paragraphs will be provided here to demonstrate how long text behaves in the UI.",
+            AppealGraphicURL: "https://picsum.photos/200/300?random=" & Value,
+            ProjectPageURL: "https://sharepoint.com/sites/sample" & Text(Value, "00"),
+            ModelsUsed: If(Mod(Value, 3) = 0, "GPT-4o, Claude 3.5", "GPT-4o"),
+            CreatorName: Switch(Trunc(Rand() * 3) + 1, 1, "John Doe", 2, "Jane Smith", 3, "Robert Brown"),
+            Department: Switch(Trunc(Rand() * 3) + 1, 1, "Sales", 2, "Development", 3, "HR"),
+            RegistrationDate: DateAdd(Now(), RandBetween(-30, 0), TimeUnit.Days),
+            Score1: Round(Rand() * 5, 0),
+            Score2: Round(Rand() * 5, 0),
+            Score3: Round(Rand() * 5, 0),
+            Score4: Round(Rand() * 5, 0),
+            Score5: Round(Rand() * 5, 0),
+            TotalSum1: RandBetween(10, 100),
+            TotalSum2: RandBetween(10, 100),
+            TotalSum3: RandBetween(10, 100),
+            TotalSum4: RandBetween(10, 100),
+            TotalSum5: RandBetween(10, 100)
+        }
+    )
+);
+
+Set(Gallery_View_WrapCount,2);
+
