@@ -1,3 +1,10 @@
+Set(heightScaleFactor,9/16);
+Set(Gallery_View_WrapCount,2);
+Set(Rate1,0.5);
+Set(Rate2,0.6);
+
+Set(UserNameRef,"User1@example.com");
+
 ClearCollect(
     colProjects,
     ForAll(
@@ -9,7 +16,7 @@ ClearCollect(
             Title: "Project_" & Text(Value, "000"),
             Summary: "This is a dummy summary for Project #" & Value & ". It provides a brief description of the project content.",
             Detail: "This is a detailed description area." & Char(10) & "Sample text for multi-line display check. " & Char(10) & "In actual operation, longer descriptive paragraphs will be provided here to demonstrate how long text behaves in the UI.",
-            AppealGraphicURL: "https://picsum.photos/200/300?random=" & Value,
+            AppealGraphic: SampleImage,
             ProjectPageURL: "https://sharepoint.com/sites/sample" & Text(Value, "00"),
             ModelsUsed: If(Mod(Value, 3) = 0, "GPT-4o, Claude 3.5", "GPT-4o"),
             CreatorName: Switch(Trunc(Rand() * 3) + 1, 1, "John Doe", 2, "Jane Smith", 3, "Robert Brown"),
@@ -24,7 +31,18 @@ ClearCollect(
             TotalSum2: RandBetween(10, 100),
             TotalSum3: RandBetween(10, 100),
             TotalSum4: RandBetween(10, 100),
-            TotalSum5: RandBetween(10, 100)
+            TotalSum5: RandBetween(10, 100),
+            Tag:Switch(Trunc(Rand() * 8) + 1,
+            1, "Information Retrieval & Research",
+            2, "Summarization & Extraction",
+            3, "Content Creation & Writing",
+            4, "Translation & Localization",
+            5, "Analysis & Organization",
+            6, "Planning & Brainstorming",
+            7, "Transformation & Formatting",
+            8, "Development & Automation Support"
+        ),
+            SortIndex: Round(Rand() * 100, 0)
         }
     )
 );
@@ -69,5 +87,27 @@ Set(
     )
 );
 
-Set(Gallery_View_WrapCount,2);
-Set(UserNameRef,"User1@example.com");
+
+With(
+    {
+        _userVotes: Filter(colVotes, VoterNameEmail = UserNameRef)
+    },
+    With(
+        {
+            _votedIds: Distinct(_userVotes, ProjectID)
+        },
+        ClearCollect(
+            colVoteProgress,
+
+            {
+                Status: "voted",
+                Count: CountRows(_votedIds)
+            },
+            
+            {
+                Status: "unvoted",
+                Count: CountRows(Filter(colProjects, Not(ProjectID in _votedIds)))
+            }
+        )
+    )
+);
