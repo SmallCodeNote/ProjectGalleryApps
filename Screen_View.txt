@@ -71,7 +71,7 @@ Screens:
                               Height: =App.Width*0.15*0.2
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              OnSelect: "=With(\r\n    {\r\n        _userVotes: Filter(colVotes, VoterNameEmail = UserNameRef)\r\n    },\r\n    With(\r\n        {\r\n            _votedIds: Distinct(_userVotes, ProjectID)\r\n        },\r\n        ClearCollect(\r\n            colVoteProgress,\r\n\r\n            {\r\n                Status: \"voted\",\r\n                Count: CountRows(_votedIds)\r\n            },\r\n            \r\n            {\r\n                Status: \"unvoted\",\r\n                Count: CountRows(Filter(colProjects, Not(ProjectID in _votedIds)))\r\n            }\r\n        )\r\n    )\r\n);\r\n"
+                              OnSelect: "=With(\r\n    {\r\n        _userVotes: Filter(colVotes, VoterNameEmail = UserNameRef)\r\n    },\r\n    With(\r\n        {\r\n            _votedIds: Distinct(_userVotes, ProjectID)\r\n        },\r\n        ClearCollect(\r\n            colVoteProgress,\r\n\r\n            {\r\n                Status: \"voted\",\r\n                Count: CountRows(_votedIds)\r\n            },\r\n            \r\n            {\r\n                Status: \"unvoted\",\r\n                Count: CountRows(Filter(colProjects, Not(ProjectID in _votedIds)))\r\n            }\r\n        )\r\n    )\r\n);\r\n\r\nClearCollect(\r\n    colTagProgress,\r\n    ForAll(\r\n        Distinct(colProjects, Tag) As _distinctTags,\r\n        With(\r\n            {\r\n                _totalCount: CountRows(Filter(colProjects, Tag = _distinctTags.Value)),\r\n                _votedCount: CountRows(\r\n                    Distinct(\r\n                        Filter(\r\n                            colVotes, \r\n                            VoterNameEmail = UserNameRef && \r\n                            ProjectID in Filter(colProjects, Tag = _distinctTags.Value).ProjectID\r\n                        ),\r\n                        ProjectID\r\n                    )\r\n                )\r\n            },\r\n            {\r\n                tag: _distinctTags.Value,\r\n                Progress: (_votedCount / _totalCount) * 100,\r\n                UnvotedCount: _totalCount - _votedCount\r\n            }\r\n        )\r\n    )\r\n);\r\n"
                               Size: =Self.Height*0.6
                               Text: ="Title"
                               Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
@@ -88,7 +88,7 @@ Screens:
                         PaddingRight: =8
                         PaddingTop: =8
                       Children:
-                        - PieChart1:
+                        - PieChart_MyVotesProgress:
                             Control: PieChart@2.3.0
                             Properties:
                               BorderColor: =RGBA(0, 0, 0, 0)
@@ -109,6 +109,88 @@ Screens:
                               Width: =Parent.Width
                               X: =40
                               Y: =70
+                        - Gallery_ProgressBar:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              BorderColor: =RGBA(245, 245, 245, 1)
+                              Items: =colTagProgress
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              TemplateSize: =Parent.Width*0.2
+                              Width: =Parent.Width
+                            Children:
+                              - Rectangle_Background:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderColor: =RGBA(0,0,0,0)
+                                    Fill: =RGBA(230,230,230,1)
+                                    Height: =Parent.Width/10
+                                    Width: =Parent.TemplateWidth * 0.55
+                                    Y: =Parent.Width/15
+                              - Rectangle_Progress:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderColor: =RGBA(0,0,0,0)
+                                    Fill: |
+                                      =Switch(
+                                          true,
+                                          ThisItem.Progress < 30,
+                                          RGBA(209,52,56,1),
+
+                                          ThisItem.Progress < 70,
+                                          RGBA(255,185,0,1),
+
+                                          RGBA(16,124,16,1)
+                                      )
+                                    Height: =Rectangle_Background.Height
+                                    Width: |
+                                      =Rectangle_Background.Width *
+                                       Min(
+                                         Max(
+                                           ThisItem.Progress,
+                                           0
+                                         ),
+                                         100
+                                       ) / 100
+                                    X: =Rectangle_Background.X
+                                    Y: =Rectangle_Background.Y
+                              - Label_ProgressBar_Percent:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(50,49,48,1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =Rectangle_Background.Height
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Rectangle_Background.Height*0.6
+                                    Text: =Text(ThisItem.Progress,"0") & "% (" & Text(ThisItem.UnvotedCount,"0") &")"
+                                    Width: =60
+                                    X: =113
+                                    Y: =Parent.Width/15
+                              - Label_ProgressBar_Tag:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderStyle: =BorderStyle.None
+                                    BorderThickness: =2
+                                    Color: =RGBA(50, 49, 48, 1)
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    FocusedBorderThickness: =4
+                                    Font: =Font.'Segoe UI'
+                                    Height: =Parent.Width/15
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Parent.Width/15*0.6
+                                    Text: =ThisItem.tag
+                                    Width: =Parent.Width
                   - Container_ViewLeftFooter:
                       Control: GroupContainer@1.5.0
                       Variant: ManualLayout
