@@ -1,18 +1,52 @@
+Set(UserNameRef,"User1@example.com");
+
 Set(heightScaleFactor,9/16);
 Set(Gallery_View_WrapCount,2);
 Set(Rate1,0.5);
 Set(Rate2,0.6);
 
-Set(UserNameRef,"User1@example.com");
+
+
+ClearCollect(
+    colClass,
+    {ID: 1, Name: "Prompt"},
+    {ID: 2, Name: "Plugin"},
+    {ID: 3, Name: "Agent"}
+);
+Set(colClassCount,CountRows(colClass));
+
+ClearCollect(
+    colCategory,
+    {ID: 1, Name: "Information Retrieval & Research"},
+    {ID: 2, Name: "Summarization & Extraction"},
+    {ID: 3, Name: "Content Creation & Writing"},
+    {ID: 4, Name: "Translation & Localization"},
+    {ID: 5, Name: "Analysis & Organization"},
+    {ID: 6, Name: "Planning & Brainstorming"},
+    {ID: 7, Name: "Transformation & Formatting"},
+    {ID: 8, Name: "Development & Automation Support"}
+);
+Set(colCategoryCount,CountRows(colCategory));
+
+ClearCollect(
+    colTag,
+    {ID: 1, Name: "Power Apps"},
+    {ID: 2, Name: "Power BI"},
+    {ID: 3, Name: "SharePoint"},
+    {ID: 4, Name: "Python"},
+    {ID: 5, Name: "VBA"},
+    {ID: 6, Name: "CAD"}
+);
+Set(colTagCount,CountRows(colTag));
 
 ClearCollect(
     colProjects,
     ForAll(
-        Sequence(10),
+        Sequence(30),
         {
             ProjectID: Value,
-            Class: Switch(Trunc(Rand() * 3) + 1, 1, "Prompt", 2, "Plugin", 3, "Agent"),
-            Category: If(Mod(Value, 2) = 0, "Support, Information Search", "Information Search, Agent"),
+            Class: Index(colClass,RandBetween(1, colClassCount)).Name,
+            Category: Index(colCategory,RandBetween(1, colCategoryCount)).Name,
             Title: "Project_" & Text(Value, "000"),
             Summary: "This is a dummy summary for Project #" & Value & ". It provides a brief description of the project content.",
             Detail: "This is a detailed description area." & Char(10) & "Sample text for multi-line display check. " & Char(10) & "In actual operation, longer descriptive paragraphs will be provided here to demonstrate how long text behaves in the UI.",
@@ -32,28 +66,20 @@ ClearCollect(
             TotalSum3: RandBetween(10, 100),
             TotalSum4: RandBetween(10, 100),
             TotalSum5: RandBetween(10, 100),
-            Tag:Switch(Trunc(Rand() * 8) + 1,
-            1, "Information Retrieval & Research",
-            2, "Summarization & Extraction",
-            3, "Content Creation & Writing",
-            4, "Translation & Localization",
-            5, "Analysis & Organization",
-            6, "Planning & Brainstorming",
-            7, "Transformation & Formatting",
-            8, "Development & Automation Support"
-        ),
+            Tag: Index(colTag,RandBetween(1, colTagCount)).Name,
             SortIndex: Round(Rand() * 100, 0)
         }
     )
 );
-
+Set(colProjectCount,CountRows(colProjects) );
+        
 ClearCollect(
     colVotes,
     ForAll(
-        Sequence(30),
+        Sequence(90),
         {
             VoteID: Value,
-            ProjectID: RandBetween(1, 10),
+            ProjectID: RandBetween(1, colProjectCount),
             VoterNameEmail: "User" & RandBetween(1, 5) & "@example.com",
             Score1: RandBetween(1, 5),
             Score2: RandBetween(1, 5),
@@ -63,6 +89,15 @@ ClearCollect(
             Comment: "This is a sample comment for vote number " & Value,
             VoteDate: DateAdd(Now(), -RandBetween(0, 3600 * 24 * 7), TimeUnit.Minutes)
         }
+    )
+);
+
+ForAll(
+    colProjects As _proj,
+    Patch(
+        colProjects,
+        _proj,
+        { SortIndex: CountRows(Filter(colVotes, ProjectID = _proj.ProjectID)) }
     )
 );
 
