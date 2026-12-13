@@ -957,19 +957,19 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(16, 110, 190, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum5
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,5).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.08
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        X: =Label_Text1.X + Label_Text1.Width
                         Y: =Label_Text5.Y
                   - Label_ProjectTotalSum4:
                       Control: Label@2.5.1
@@ -978,19 +978,19 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(16, 110, 190, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum4
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,4).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.08
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        X: =Label_Text1.X + Label_Text1.Width
                         Y: |+
                           =Label_Text4.Y
                   - Label_ProjectTotalSum3:
@@ -1000,19 +1000,19 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(16, 110, 190, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum3
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,3).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.08
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        X: =Label_Text1.X + Label_Text1.Width
                         Y: =Label_Text3.Y
                   - Label_ProjectTotalSum2:
                       Control: Label@2.5.1
@@ -1021,19 +1021,19 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(16, 110, 190, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum2
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,2).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.08
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        X: =Label_Text1.X + Label_Text1.Width
                         Y: =Label_Text2.Y
                   - Label_ProjectTotalSum1:
                       Control: Label@2.5.1
@@ -1042,19 +1042,19 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(16, 110, 190, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum1
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,1).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.08
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        X: =Label_Text1.X + Label_Text1.Width
                         Y: =Label_Text1.Y
                   - Label_ProjectScore5:
                       Control: Label@2.5.1
@@ -1073,9 +1073,9 @@ Screens:
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score5
-                        Visible: =!ScoreShowRating
+                        Visible: =ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
-                        X: =Label_Text1.X+Label_Text1.Width
+                        X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: =Label_Text5.Y
                   - Label_ProjectScore4:
                       Control: Label@2.5.1
@@ -1094,9 +1094,9 @@ Screens:
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score4
-                        Visible: =!ScoreShowRating
+                        Visible: =ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
-                        X: =Label_Text1.X+Label_Text1.Width
+                        X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: |+
                           =Label_Text4.Y
                   - Label_ProjectScore3:
@@ -1116,9 +1116,9 @@ Screens:
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score3
-                        Visible: =!ScoreShowRating
+                        Visible: =ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
-                        X: =Label_Text1.X+Label_Text1.Width
+                        X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: =Label_Text3.Y
                   - Label_ProjectScore2:
                       Control: Label@2.5.1
@@ -1137,9 +1137,9 @@ Screens:
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score2
-                        Visible: =!ScoreShowRating
+                        Visible: =ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
-                        X: =Label_Text1.X+Label_Text1.Width
+                        X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: =Label_Text2.Y
                   - Label_ProjectScore1:
                       Control: Label@2.5.1
@@ -1158,9 +1158,9 @@ Screens:
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score1
-                        Visible: =!ScoreShowRating
+                        Visible: =ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
-                        X: =Label_Text1.X+Label_Text1.Width
+                        X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: =Label_Text1.Y
                   - Label_Text5:
                       Control: Label@2.5.1
@@ -1502,7 +1502,7 @@ Screens:
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         Max: =tableScoreMax
-                        OnChange: |
+                        OnChange: |+
                           =With(
                               {
                                   _selectedScore: Self.Value,
@@ -1525,12 +1525,15 @@ Screens:
                                       VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
                                   }
                               )
-                          )
+                          );
+                          Select( Button_totalScoreUpdate);
+
+
                         OnSelect: =Select(Parent)
                         RatingFill: =Rating_MyScore_1.RatingFill
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,5).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text5.Y
                   - Rating_MyScore_4:
                       Control: Rating@2.1.0
@@ -1543,7 +1546,7 @@ Screens:
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         Max: =tableScoreMax
-                        OnChange: |
+                        OnChange: |+
                           =With(
                               {
                                   _selectedScore: Self.Value,
@@ -1566,12 +1569,15 @@ Screens:
                                       VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
                                   }
                               )
-                          )
+                          );
+                          Select( Button_totalScoreUpdate);
+
+
                         OnSelect: =Select(Parent)
                         RatingFill: =Rating_MyScore_1.RatingFill
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,4).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text4.Y
                   - Rating_MyScore_3:
                       Control: Rating@2.1.0
@@ -1584,7 +1590,7 @@ Screens:
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         Max: =tableScoreMax
-                        OnChange: |
+                        OnChange: |+
                           =With(
                               {
                                   _selectedScore: Self.Value,
@@ -1607,12 +1613,15 @@ Screens:
                                       VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
                                   }
                               )
-                          )
+                          );
+                          Select( Button_totalScoreUpdate);
+
+
                         OnSelect: =Select(Parent)
                         RatingFill: =Rating_MyScore_1.RatingFill
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,3).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text3.Y
                   - Rating_MyScore_2:
                       Control: Rating@2.1.0
@@ -1625,7 +1634,7 @@ Screens:
                         Height: |+
                           =Label_ProjectDetail.Height/5
                         Max: =tableScoreMax
-                        OnChange: |
+                        OnChange: |+
                           =With(
                               {
                                   _selectedScore: Self.Value,
@@ -1648,12 +1657,14 @@ Screens:
                                       VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
                                   }
                               )
-                          )
+                          );
+                          Select( Button_totalScoreUpdate);
+
                         OnSelect: =Select(Parent)
                         RatingFill: =Rating_MyScore_1.RatingFill
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,2).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text2.Y
                   - Rating_MyScore_1:
                       Control: Rating@2.1.0
@@ -1689,12 +1700,13 @@ Screens:
                                       VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
                                   }
                               )
-                          )
+                          );
+                          Select( Button_totalScoreUpdate);
                         OnSelect: =Select(Parent)
                         RatingFill: =If(IsBlank(LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef)),RGBA(255, 0, 0, 1), RGBA(16, 110, 190, 1))
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,1).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
-                        X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text1.Y
                   - Label_Text5_1:
                       Control: Label@2.5.1
@@ -1825,7 +1837,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
                         X: =Label_Text1_1.Width
                         Y: =Label_Text5.Y
                   - Rating_Score_4:
@@ -1867,7 +1879,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
                         X: =Label_Text1_1.Width
                         Y: =Label_Text4.Y
                   - Rating_Score_3:
@@ -1909,7 +1921,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
                         X: =Label_Text1_1.Width
                         Y: =Label_Text3.Y
                   - Rating_Score_2:
@@ -1951,7 +1963,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
                         X: =Label_Text1_1.Width
                         Y: =Label_Text2.Y
                   - Rating_Score_1:
@@ -1993,7 +2005,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
                         X: =Label_Text1_1.Width
                         Y: =Label_Text1.Y
             - Container_ViewRight:
@@ -2687,6 +2699,54 @@ Screens:
                                         }
                                     )
                                 )
+                              PressedBorderColor: =RGBA(0, 69, 120, 1)
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =RGBA(16, 110, 190, 1)
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Text: =
+                              Visible: =false
+                              Width: =Parent.Height
+                        - Button_totalScoreUpdate:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              BorderStyle: =BorderStyle.None
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                              DisabledColor: =RGBA(161, 159, 157, 1)
+                              DisabledFill: =RGBA(242, 242, 241, 0)
+                              Fill: =RGBA(0, 120, 212, 1)
+                              Font: =Font.'Segoe UI'
+                              HoverBorderColor: =RGBA(0, 0, 0, 0)
+                              HoverColor: =RGBA(255, 255, 255, 1)
+                              HoverFill: =RGBA(16, 110, 190, 1)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =ForAll(
+                                    colProjects As _proj,
+                                    With(
+                                        {
+                                            _filteredVotes: Filter(colVotes, ProjectID = _proj.ProjectID)
+                                        },
+                                        Patch(
+                                            colProjects,
+                                            _proj,
+                                            {
+                                                VotedUserCount: CountRows(_filteredVotes),
+                                                //SortKey: CountRows(_filteredVotes),
+                                                TotalSum1: Sum(_filteredVotes, Score1),
+                                                TotalSum2: Sum(_filteredVotes, Score2),
+                                                TotalSum3: Sum(_filteredVotes, Score3),
+                                                TotalSum4: Sum(_filteredVotes, Score4),
+                                                TotalSum5: Sum(_filteredVotes, Score5)
+                                            }
+                                        )
+                                    )
+                                );
                               PressedBorderColor: =RGBA(0, 69, 120, 1)
                               PressedColor: =RGBA(255, 255, 255, 1)
                               PressedFill: =RGBA(16, 110, 190, 1)
