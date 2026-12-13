@@ -5,8 +5,6 @@ Set(Gallery_View_WrapCount,2);
 Set(Rate1,0.5);
 Set(Rate2,0.6);
 
-
-
 ClearCollect(
     colClass,
     {ID: 1, Name: "Prompt"},
@@ -67,7 +65,8 @@ ClearCollect(
             TotalSum4: RandBetween(10, 100),
             TotalSum5: RandBetween(10, 100),
             Tag: Index(colTag,RandBetween(1, colTagCount)).Name,
-            SortIndex: Round(Rand() * 100, 0)
+            VotedUserCount: Round(Rand() * 100, 0),
+            SortKey: 0
         }
     )
 );
@@ -94,11 +93,45 @@ ClearCollect(
 
 ForAll(
     colProjects As _proj,
-    Patch(
-        colProjects,
-        _proj,
-        { SortIndex: CountRows(Filter(colVotes, ProjectID = _proj.ProjectID)) }
+    With(
+        {
+            _filteredVotes: Filter(colVotes, ProjectID = _proj.ProjectID)
+        },
+        Patch(
+            colProjects,
+            _proj,
+            {
+                VotedUserCount: CountRows(_filteredVotes),
+                SortKey: CountRows(_filteredVotes),
+                TotalSum1: Sum(_filteredVotes, Score1),
+                TotalSum2: Sum(_filteredVotes, Score2),
+                TotalSum3: Sum(_filteredVotes, Score3),
+                TotalSum4: Sum(_filteredVotes, Score4),
+                TotalSum5: Sum(_filteredVotes, Score5)
+            }
+        )
     )
+);
+
+Clear(colSortSetting);
+
+ForAll(
+    Split("VotedUserCount,Score1,Score2,Score3,Score4,Score5,TotalSum1,TotalSum2,TotalSum3,TotalSum4,TotalSum5", ","),
+    Collect(
+        colSortSetting,
+        {
+            RowIndex: CountRows(colSortSetting) + 1,
+            ValueName: ThisRecord.Value,
+            SortTypeIndex: If(ThisRecord.Value = "VotedUserCount", 1, 2)
+        }
+    )
+);
+
+ClearCollect(
+    colSortType,
+    {ID: 0, TextLabel: "None"},
+    {ID: 1, TextLabel: "Asc"},
+    {ID: 2, TextLabel: "Desc"}
 );
 
 ClearCollect(
@@ -121,7 +154,6 @@ Set(
         {Value: "5"}
     )
 );
-
 
 With(
     {
