@@ -501,6 +501,42 @@ Screens:
                               Text: |-
                                 =If(tableScoreShowRating,"🔢","⭐")
                               Width: =Parent.Height
+                              X: |+
+                                =0
+                        - Button_ViewScoreMode_1:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              BorderStyle: =BorderStyle.None
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                              DisabledColor: =RGBA(161, 159, 157, 1)
+                              DisabledFill: =RGBA(242, 242, 241, 0)
+                              Fill: =RGBA(204, 218, 228, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =Parent.Height
+                              HoverBorderColor: =RGBA(0, 0, 0, 0)
+                              HoverColor: =RGBA(255, 255, 255, 1)
+                              HoverFill: =RGBA(16, 110, 190, 1)
+                              OnSelect: =Set(ScoreShowRating,!ScoreShowRating);
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              PressedBorderColor: =RGBA(0, 69, 120, 1)
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =RGBA(16, 110, 190, 1)
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Size: |
+                                =Self.Height*0.5
+                              Text: |-
+                                =If(ScoreShowRating,"📄","⭐")
+                              Width: =Parent.Height
+                              X: =Button_ViewScoreMode.Width+8
+                              Y: =0.01999999999999602
             - Gallery_View:
                 Control: Gallery@2.15.0
                 Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
@@ -1027,16 +1063,17 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(54, 176, 75, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score5
-                        Visible: =Len(Index(colLabelText,5).TextLabel)>0
+                        Visible: =!ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
                         X: =Label_Text1.X+Label_Text1.Width
                         Y: =Label_Text5.Y
@@ -1047,16 +1084,17 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(54, 176, 75, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score4
-                        Visible: =Len(Index(colLabelText,4).TextLabel)>0
+                        Visible: =!ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
                         X: =Label_Text1.X+Label_Text1.Width
                         Y: |+
@@ -1068,16 +1106,17 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(54, 176, 75, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score3
-                        Visible: =Len(Index(colLabelText,3).TextLabel)>0
+                        Visible: =!ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
                         X: =Label_Text1.X+Label_Text1.Width
                         Y: =Label_Text3.Y
@@ -1088,16 +1127,17 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(54, 176, 75, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score2
-                        Visible: =Len(Index(colLabelText,2).TextLabel)>0
+                        Visible: =!ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
                         X: =Label_Text1.X+Label_Text1.Width
                         Y: =Label_Text2.Y
@@ -1108,16 +1148,17 @@ Screens:
                         BorderColor: =RGBA(0, 0, 0, 0)
                         BorderStyle: =BorderStyle.None
                         BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
+                        Color: =RGBA(54, 176, 75, 1)
                         DisabledBorderColor: =RGBA(0, 0, 0, 0)
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Bold
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score1
-                        Visible: =Len(Index(colLabelText,1).TextLabel)>0
+                        Visible: =!ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*0.05
                         X: =Label_Text1.X+Label_Text1.Width
                         Y: =Label_Text1.Y
@@ -1447,9 +1488,10 @@ Screens:
                         Size: =Self.Height * 0.6 / 8
                         Text: =ThisItem.Detail
                         VerticalAlign: =VerticalAlign.Top
+                        Visible: =!ScoreShowRating
                         Width: =Parent.Width/Gallery_View_WrapCount*Rate2
                         Y: =Label_ProjectTitle.Height+Image_GalleryView.Height
-                  - Rating_Score_5:
+                  - Rating_MyScore_5:
                       Control: Rating@2.1.0
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
@@ -1485,12 +1527,12 @@ Screens:
                               )
                           )
                         OnSelect: =Select(Parent)
-                        RatingFill: =Rating_Score_1.RatingFill
+                        RatingFill: =Rating_MyScore_1.RatingFill
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,5).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.18
                         X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
                         Y: =Label_Text5.Y
-                  - Rating_Score_4:
+                  - Rating_MyScore_4:
                       Control: Rating@2.1.0
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
@@ -1526,12 +1568,12 @@ Screens:
                               )
                           )
                         OnSelect: =Select(Parent)
-                        RatingFill: =Rating_Score_1.RatingFill
+                        RatingFill: =Rating_MyScore_1.RatingFill
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,4).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.18
                         X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
                         Y: =Label_Text4.Y
-                  - Rating_Score_3:
+                  - Rating_MyScore_3:
                       Control: Rating@2.1.0
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
@@ -1567,12 +1609,12 @@ Screens:
                               )
                           )
                         OnSelect: =Select(Parent)
-                        RatingFill: =Rating_Score_1.RatingFill
+                        RatingFill: =Rating_MyScore_1.RatingFill
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,3).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.18
                         X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
                         Y: =Label_Text3.Y
-                  - Rating_Score_2:
+                  - Rating_MyScore_2:
                       Control: Rating@2.1.0
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
@@ -1608,12 +1650,12 @@ Screens:
                               )
                           )
                         OnSelect: =Select(Parent)
-                        RatingFill: =Rating_Score_1.RatingFill
+                        RatingFill: =Rating_MyScore_1.RatingFill
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,2).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.18
                         X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
                         Y: =Label_Text2.Y
-                  - Rating_Score_1:
+                  - Rating_MyScore_1:
                       Control: Rating@2.1.0
                       Properties:
                         BorderColor: =RGBA(0, 0, 0, 0)
@@ -1653,6 +1695,306 @@ Screens:
                         Visible: =tableScoreShowRating && Len(Index(colLabelText,1).TextLabel)>0
                         Width: =Parent.Width/Gallery_View_WrapCount*0.18
                         X: =Label_ProjectScore1.X+Label_ProjectScore1.Width
+                        Y: =Label_Text1.Y
+                  - Label_Text5_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(50, 49, 48, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =Label_ProjectDetail.Height/5
+                        OnSelect: =Select(Parent)
+                        Size: =Self.Height * 0.6
+                        Text: =Index(colLabelText,5).TextLabel
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Y: =Label_ProjectDetail.Y+Self.Height*4
+                  - Label_Text4_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(50, 49, 48, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =Label_ProjectDetail.Height/5
+                        OnSelect: =Select(Parent)
+                        Size: =Self.Height * 0.6
+                        Text: =Index(colLabelText,4).TextLabel
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Y: =Label_ProjectDetail.Y+Self.Height*3
+                  - Label_Text3_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(50, 49, 48, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =Label_ProjectDetail.Height/5
+                        OnSelect: =Select(Parent)
+                        Size: =Self.Height * 0.6
+                        Text: =Index(colLabelText,3).TextLabel
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Y: =Label_ProjectDetail.Y+Self.Height*2
+                  - Label_Text2_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(50, 49, 48, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =Label_ProjectDetail.Height/5
+                        OnSelect: =Select(Parent)
+                        Size: =Self.Height * 0.6
+                        Text: =Index(colLabelText,2).TextLabel
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Y: =Label_ProjectDetail.Y+Self.Height
+                  - Label_Text1_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Color: =RGBA(50, 49, 48, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =Label_ProjectDetail.Height/5
+                        OnSelect: =Select(Parent)
+                        Size: =Self.Height * 0.6
+                        Text: =Index(colLabelText,1).TextLabel
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Y: =Label_ProjectDetail.Y
+                  - Rating_Score_5:
+                      Control: Rating@2.1.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Default: =ThisItem.Score5
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Height: |
+                          =Label_ProjectDetail.Height/5
+                        Max: =tableScoreMax
+                        OnChange: |
+                          =With(
+                              {
+                                  _selectedScore: Self.Value,
+                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
+                              },
+                              Patch(
+                                  colVotes,
+                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                  {
+                                      Score5: _selectedScore,
+
+                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
+                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
+                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
+                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
+                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
+                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
+                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
+                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
+                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                  }
+                              )
+                          )
+                        OnSelect: =Select(Parent)
+                        RatingFill: =RGBA(54, 176, 75, 1)
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        X: =Label_Text1_1.Width
+                        Y: =Label_Text5.Y
+                  - Rating_Score_4:
+                      Control: Rating@2.1.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Default: =ThisItem.Score4
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Height: |
+                          =Label_ProjectDetail.Height/5
+                        Max: =tableScoreMax
+                        OnChange: |
+                          =With(
+                              {
+                                  _selectedScore: Self.Value,
+                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
+                              },
+                              Patch(
+                                  colVotes,
+                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                  {
+                                      Score4: _selectedScore,
+
+                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
+                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
+                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
+                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
+                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
+                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
+                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
+                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
+                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                  }
+                              )
+                          )
+                        OnSelect: =Select(Parent)
+                        RatingFill: =RGBA(54, 176, 75, 1)
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        X: =Label_Text1_1.Width
+                        Y: =Label_Text4.Y
+                  - Rating_Score_3:
+                      Control: Rating@2.1.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Default: =ThisItem.Score3
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Height: |
+                          =Label_ProjectDetail.Height/5
+                        Max: =tableScoreMax
+                        OnChange: |
+                          =With(
+                              {
+                                  _selectedScore: Self.Value,
+                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
+                              },
+                              Patch(
+                                  colVotes,
+                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                  {
+                                      Score3: _selectedScore,
+
+                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
+                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
+                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
+                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
+                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
+                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
+                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
+                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
+                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                  }
+                              )
+                          )
+                        OnSelect: =Select(Parent)
+                        RatingFill: =RGBA(54, 176, 75, 1)
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        X: =Label_Text1_1.Width
+                        Y: =Label_Text3.Y
+                  - Rating_Score_2:
+                      Control: Rating@2.1.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Default: =ThisItem.Score2
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Height: |
+                          =Label_ProjectDetail.Height/5
+                        Max: =tableScoreMax
+                        OnChange: |
+                          =With(
+                              {
+                                  _selectedScore: Self.Value,
+                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
+                              },
+                              Patch(
+                                  colVotes,
+                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                  {
+                                      Score2: _selectedScore,
+
+                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
+                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
+                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
+                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
+                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
+                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
+                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
+                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
+                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                  }
+                              )
+                          )
+                        OnSelect: =Select(Parent)
+                        RatingFill: =RGBA(54, 176, 75, 1)
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        X: =Label_Text1_1.Width
+                        Y: =Label_Text2.Y
+                  - Rating_Score_1:
+                      Control: Rating@2.1.0
+                      Properties:
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        BorderStyle: =BorderStyle.None
+                        BorderThickness: =2
+                        Default: =ThisItem.Score1
+                        DisplayMode: =DisplayMode.View
+                        FocusedBorderThickness: =4
+                        Height: |
+                          =Label_ProjectDetail.Height/5
+                        Max: =tableScoreMax
+                        OnChange: |
+                          =With(
+                              {
+                                  _selectedScore: Self.Value,
+                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
+                              },
+                              Patch(
+                                  colVotes,
+                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                  {
+                                      Score1: _selectedScore,
+
+                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
+                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
+                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
+                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
+                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
+                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
+                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
+                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
+                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                  }
+                              )
+                          )
+                        OnSelect: =Select(Parent)
+                        RatingFill: =RGBA(54, 176, 75, 1)
+                        Visible: =ScoreShowRating
+                        Width: =Parent.Width/Gallery_View_WrapCount*0.18
+                        X: =Label_Text1_1.Width
                         Y: =Label_Text1.Y
             - Container_ViewRight:
                 Control: GroupContainer@1.5.0
