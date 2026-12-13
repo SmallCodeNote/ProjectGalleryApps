@@ -112,7 +112,7 @@ Screens:
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Bold
                               Height: |+
-                                =Parent.Width*0.1
+                                =Parent.Width*0.12
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               PaddingBottom: =0
@@ -1478,7 +1478,7 @@ Screens:
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Bold
                                     Height: |
-                                      =Parent.Width*0.1
+                                      =Parent.Width*0.12
                                     LayoutMinHeight: =16
                                     LayoutMinWidth: =16
                                     PaddingBottom: =0
@@ -1783,7 +1783,7 @@ Screens:
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Bold
                                     Height: |
-                                      =Parent.Width*0.1
+                                      =Parent.Width*0.12
                                     LayoutMinHeight: =16
                                     LayoutMinWidth: =16
                                     PaddingBottom: =0
