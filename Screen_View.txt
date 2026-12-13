@@ -7,6 +7,7 @@ Screens:
       OnVisible: |+
         =UpdateContext({varSelectedClass: Blank()});
         UpdateContext({varSelectedCategory: Blank()});
+        Select(Label_ScreenTitle);
       Width: =App.Width
     Children:
       - Container_ViewMain:
@@ -71,12 +72,18 @@ Screens:
                               DisabledColor: =RGBA(161, 159, 157, 1)
                               FocusedBorderThickness: =4
                               Font: =Font.'Segoe UI'
-                              Height: =App.Width*0.15*0.2
+                              FontWeight: =FontWeight.Bold
+                              Height: =Parent.Width*0.15
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               OnSelect: "=\r\nWith(\r\n    {\r\n        _userVotes: Filter(colVotes, VoterNameEmail = UserNameRef)\r\n    },\r\n    With(\r\n        {\r\n            _votedIds: Distinct(_userVotes, ProjectID)\r\n        },\r\n        ClearCollect(\r\n            colVoteProgress,\r\n\r\n            {\r\n                Status: \"voted\",\r\n                Count: CountRows(_votedIds)\r\n            },\r\n            \r\n            {\r\n                Status: \"unvoted\",\r\n                Count: CountRows(Filter(colProjects, Not(ProjectID in _votedIds)))\r\n            }\r\n        );\r\n        Set(VotedCount,CountRows(_votedIds) );\r\n        Set(VotedProgressPercent,100 * CountRows(_votedIds) / colProjectCount);\r\n    )\r\n);\r\n\r\nClearCollect(\r\n    colCategoryProgress,\r\n    ForAll(\r\n        Distinct(colProjects, Category) As _distinctTags,\r\n        With(\r\n            {\r\n                _totalCount: CountRows(Filter(colProjects, Category = _distinctTags.Value)),\r\n                _votedCount: CountRows(\r\n                    Distinct(\r\n                        Filter(\r\n                            colVotes, \r\n                            VoterNameEmail = UserNameRef && \r\n                            ProjectID in Filter(colProjects, Category = _distinctTags.Value).ProjectID\r\n                        ),\r\n                        ProjectID\r\n                    )\r\n                )\r\n            },\r\n            {\r\n                Category: _distinctTags.Value,\r\n                Progress: (_votedCount / _totalCount) * 100,\r\n                UnvotedCount: _totalCount - _votedCount,\r\n                TotalCount : _totalCount,\r\n                VotedCount : _votedCount\r\n            }\r\n        )\r\n    )\r\n);\r\n\r\nClearCollect(\r\n    colClassProgress,\r\n    ForAll(\r\n        Distinct(colProjects, Class) As _distinctClasses,\r\n        With(\r\n            {\r\n                _totalCount: CountRows(Filter(colProjects, Class = _distinctClasses.Value)),\r\n                \r\n                _votedCount: CountRows(\r\n                    Distinct(\r\n                        Filter(\r\n                            colVotes, \r\n                            VoterNameEmail = UserNameRef && \r\n                            ProjectID in Filter(colProjects, Class = _distinctClasses.Value).ProjectID\r\n                        ),\r\n                        ProjectID\r\n                    )\r\n                )\r\n            },\r\n            {\r\n                Class: _distinctClasses.Value,\r\n                Progress: (_votedCount / _totalCount) * 100, \r\n                UnvotedCount: _totalCount - _votedCount, \r\n                TotalCount : _totalCount,\r\n                VotedCount : _votedCount\r\n            }\r\n        )\r\n    )\r\n);\r\n"
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
                               Size: =Self.Height*0.6
-                              Text: ="Title"
+                              Text: |-
+                                ="🎨ProjectGallery"
                               Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
                   - Container_ViewLeftMain:
                       Control: GroupContainer@1.5.0
@@ -103,6 +110,7 @@ Screens:
                               DisabledColor: =RGBA(161, 159, 157, 1)
                               FocusedBorderThickness: =4
                               Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
                               Height: |+
                                 =Parent.Width*0.1
                               LayoutMinHeight: =16
@@ -465,7 +473,55 @@ Screens:
                   AlignInContainer: =AlignInContainer.Start
                   BorderColor: =RGBA(245, 245, 245, 1)
                   Height: =Parent.Height-Parent.PaddingTop-Parent.PaddingBottom
-                  Items: "=//colProjects\n/*With(\n    {\n        VotedIDs: Filter(colVotes, VoterNameEmail = UserNameRef).ProjectID\n    },\n    Switch(\n        Dropdown_colVotesSelector_ByRecordExist.Selected.Value,\n        \"All\",\n            colProjects,\n        \"Answered\",\n            Filter(colProjects, ProjectID in VotedIDs),\n        \"Unanswered\",\n            Filter(colProjects, !(ProjectID in VotedIDs)),\n        colProjects \n    )\n)\n*/\nWith(\n    {\n        \n        VotedIDs: Filter(colVotes, VoterNameEmail = UserNameRef).ProjectID\n    },\n    Sort(\n    Filter(\n        colProjects,\n        \n        Switch(\n            Dropdown_colVotesSelector_ByRecordExist.Selected.Value,\n            \"All\", true,\n            \"Answered\", ProjectID in VotedIDs,\n            \"Unanswered\", !(ProjectID in VotedIDs),\n            true\n        ) &&\n        \n        (IsBlank(ComboBox_colProjectSelector_ByClass.Selected.Name) || \n         ComboBox_colProjectSelector_ByClass.Selected.Name = \"All\" || \n         Class = ComboBox_colProjectSelector_ByClass.Selected.Name) &&\n        \n        (IsBlank(ComboBox_colProjectSelector_ByCategory.Selected.Name) || \n         ComboBox_colProjectSelector_ByCategory.Selected.Name = \"All\" || \n         Category = ComboBox_colProjectSelector_ByCategory.Selected.Name) &&\n        \n        (IsBlank(ComboBox_colProjectSelector_ByTag.Selected.Name) || \n         ComboBox_colProjectSelector_ByTag.Selected.Name = \"All\" || \n         Tag = ComboBox_colProjectSelector_ByTag.Selected.Name)\n    ),SortIndex)\n)\n"
+                  Items: |-
+                    =With(
+                    {
+                        VotedIDs:
+                            Filter(
+                                colVotes,
+                                VoterNameEmail = UserNameRef
+                            ).ProjectID
+                    },
+                    Sort(
+                        Filter(
+                            colProjects,
+
+                            Switch(
+                                Dropdown_colVotesSelector_ByRecordExist.Selected.Value,
+                                "All", true,
+                                "Answered", ProjectID in VotedIDs,
+                                "Unanswered", !(ProjectID in VotedIDs),
+                                true
+                            )
+
+                            &&
+
+                            (
+                                IsBlank(ComboBox_colProjectSelector_ByClass.Selected.Name)
+                                || ComboBox_colProjectSelector_ByClass.Selected.Name = "All"
+                                || Class = ComboBox_colProjectSelector_ByClass.Selected.Name
+                            )
+
+                            &&
+
+                            (
+                                IsBlank(ComboBox_colProjectSelector_ByCategory.Selected.Name)
+                                || ComboBox_colProjectSelector_ByCategory.Selected.Name = "All"
+                                || Category = ComboBox_colProjectSelector_ByCategory.Selected.Name
+                            )
+
+                            &&
+
+                            (
+                                IsBlank(ComboBox_colProjectSelector_ByTag.Selected.Name)
+                                || ComboBox_colProjectSelector_ByTag.Selected.Name = "All"
+                                || Tag = ComboBox_colProjectSelector_ByTag.Selected.Name
+                            )
+                        ),
+                        SortKey,
+                        SortOrder.Ascending
+                    )
+                    )
                   TemplateSize: =Self.Width / Gallery_View_WrapCount*Rate1*heightScaleFactor *2 +Separator_GalleryView.Height
                   Width: =769.68
                   WrapCount: =Gallery_View_WrapCount
@@ -1261,7 +1317,7 @@ Screens:
                         PaddingRight: =15
                         PaddingTop: =0
                         Size: =Self.Height * 0.6
-                        Text: =ThisItem.SortIndex
+                        Text: =ThisItem.VotedUserCount
                         VerticalAlign: =VerticalAlign.Top
                         Width: =Parent.Width/Gallery_View_WrapCount *0.2
                         X: =Parent.Width/Gallery_View_WrapCount *0.8
@@ -1353,20 +1409,6 @@ Screens:
                   Width: =App.Width*0.15
                   X: =1187.13
                 Children:
-                  - Container_ViewRightTitle:
-                      Control: GroupContainer@1.5.0
-                      Variant: AutoLayout
-                      Properties:
-                        FillPortions: =0
-                        Height: =App.Width*0.15*0.2
-                        LayoutAlignItems: =LayoutAlignItems.Center
-                        LayoutDirection: =LayoutDirection.Horizontal
-                        LayoutMinHeight: =16
-                        LayoutMinWidth: =16
-                        PaddingBottom: =8
-                        PaddingLeft: =8
-                        PaddingRight: =8
-                        PaddingTop: =8
                   - Container_ViewRightMain:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -1380,7 +1422,7 @@ Screens:
                         PaddingRight: =8
                         PaddingTop: =8
                       Children:
-                        - Label_ViewRightTitle:
+                        - Label_ViewRightTitle_1:
                             Control: Label@2.5.1
                             Properties:
                               Align: =Align.Center
@@ -1392,6 +1434,7 @@ Screens:
                               DisabledColor: =RGBA(161, 159, 157, 1)
                               FocusedBorderThickness: =4
                               Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
                               Height: |
                                 =Parent.Width*0.1
                               LayoutMinHeight: =16
@@ -1512,6 +1555,7 @@ Screens:
                               PressedColor: =RGBA(255, 255, 255, 1)
                               PressedFill: =RGBA(0, 120, 212, 1)
                               SearchFields: =["Name"]
+                              SelectMultiple: =false
                               SelectionColor: =RGBA(255, 255, 255, 1)
                               SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: =Self.Height*0.4
@@ -1553,7 +1597,7 @@ Screens:
                               DisplayFields: =["Name"]
                               Fill: =RGBA(245, 245, 245, 1)
                               Font: =Font.'Segoe UI'
-                              Height: =App.Width*0.15*0.15
+                              Height: =App.Width*0.15*0.15*2
                               HoverBorderColor: =RGBA(16, 110, 190, 1)
                               HoverColor: =RGBA(50, 49, 48, 1)
                               HoverFill: =RGBA(245, 245, 245, 1)
@@ -1566,10 +1610,11 @@ Screens:
                               PressedColor: =RGBA(255, 255, 255, 1)
                               PressedFill: =RGBA(0, 120, 212, 1)
                               SearchFields: =["Name"]
+                              SelectMultiple: =false
                               SelectionColor: =RGBA(255, 255, 255, 1)
                               SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: |+
-                                =Self.Height*0.4
+                                =Self.Height*0.4/2
                               Width: =Parent.Width
                         - Label_TagSelector:
                             Control: Label@2.5.1
@@ -1620,18 +1665,311 @@ Screens:
                               PressedColor: =RGBA(255, 255, 255, 1)
                               PressedFill: =RGBA(0, 120, 212, 1)
                               SearchFields: =["Name"]
+                              SelectMultiple: =false
                               SelectionColor: =RGBA(255, 255, 255, 1)
                               SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: |+
                                 =Self.Height*0.4
                               Width: =Parent.Width
-                  - Container_ViewRightFooter:
+                        - Label_ViewRightTitle_2:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              BorderStyle: =BorderStyle.None
+                              BorderThickness: =2
+                              Color: =RGBA(50, 49, 48, 1)
+                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                              DisabledColor: =RGBA(161, 159, 157, 1)
+                              FocusedBorderThickness: =4
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Bold
+                              Height: |
+                                =Parent.Width*0.15
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: |+
+                                =Self.Height*0.4
+
+                              Text: ="Sorter"
+                              Width: =Parent.Width
+                        - Gallery_SortTypeSelector:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
+                            Properties:
+                              BorderColor: =RGBA(245, 245, 245, 1)
+                              Items: =Sort(colSortSetting,RowIndex)
+                              TemplateSize: =Parent.Width*0.25
+                              Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
+                            Children:
+                              - Label_SortTypeIndex:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =RGBA(96, 94, 92, 1)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Parent.Width*0.10
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.6
+                                    Text: =ThisItem.ValueName
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.Width*0.7
+                                    X: =Parent.Width*0.30
+                              - Separator3:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Fill: =RGBA(204, 218, 228, 1)
+                                    Height: =3
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - Self.Height
+                              - Dropdown_SortTypeSelector:
+                                  Control: Classic/DropDown@2.3.1
+                                  Properties:
+                                    BorderColor: =RGBA(245, 245, 245, 1)
+                                    ChevronBackground: =RGBA(245, 245, 245, 1)
+                                    ChevronDisabledBackground: =RGBA(242, 242, 241, 0)
+                                    ChevronDisabledFill: =RGBA(161, 159, 157, 1)
+                                    ChevronFill: =RGBA(50, 49, 48, 1)
+                                    ChevronHoverBackground: =RGBA(245, 245, 245, 1)
+                                    ChevronHoverFill: =RGBA(50, 49, 48, 1)
+                                    Color: =RGBA(50, 49, 48, 1)
+                                    Default: |-
+                                      =LookUp(
+                                          colSortType,
+                                          ID = ThisItem.SortTypeIndex,
+                                          TextLabel
+                                      )
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    DisabledFill: =RGBA(242, 242, 241, 0)
+                                    Fill: =RGBA(245, 245, 245, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =Parent.Width*0.10
+                                    HoverBorderColor: =RGBA(16, 110, 190, 1)
+                                    HoverColor: =RGBA(50, 49, 48, 1)
+                                    HoverFill: =RGBA(245, 245, 245, 1)
+                                    Items: =colSortType
+                                    Items.Value: =TextLabel
+                                    OnChange: |-
+                                      =Patch(
+                                          colSortSetting,
+                                          ThisItem,
+                                          {
+                                              SortTypeIndex: Dropdown_SortTypeSelector.Selected.ID
+                                          }
+                                      );
+
+                                      Select(Button_RebuildSortKey)
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =5
+                                    PaddingLeft: =12
+                                    PaddingRight: =5
+                                    PaddingTop: =5
+                                    PressedBorderColor: =RGBA(16, 110, 190, 1)
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =RGBA(0, 120, 212, 1)
+                                    SelectionColor: =RGBA(50, 49, 48, 1)
+                                    SelectionFill: =RGBA(0, 120, 212, 1)
+                                    Size: =Self.Height*0.6
+                                    Width: =Parent.Width*0.55
+                                    X: =Parent.Width*0.4
+                                    Y: =Parent.Width*0.10+4
+                              - Button_MoveUp:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Color: =RGBA(96, 94, 92, 1)
+                                    DisabledColor: =RGBA(200, 200, 200, 1)
+                                    Height: =Parent.Width*0.10
+                                    Icon: =Icon.ChevronUp
+                                    OnSelect: |
+                                      =If(
+                                          ThisItem.RowIndex > 1,
+                                          With(
+                                              {
+                                                  prevRow: LookUp(
+                                                      colSortSetting,
+                                                      RowIndex = ThisItem.RowIndex - 1
+                                                  )
+                                              },
+                                              Patch(
+                                                  colSortSetting,
+                                                  ThisItem,
+                                                  {RowIndex: prevRow.RowIndex}
+                                              );
+                                              Patch(
+                                                  colSortSetting,
+                                                  prevRow,
+                                                  {RowIndex: ThisItem.RowIndex}
+                                              )
+                                          )
+                                      );
+
+                                      Select(Button_RebuildSortKey);
+                                    Tooltip: ="上へ移動"
+                                    Visible: =ThisItem.RowIndex > 1
+                                    Width: =Parent.Width*0.10
+                                    Y: =Parent.Width*0.02
+                              - Button_MoveDown:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Color: =RGBA(96, 94, 92, 1)
+                                    DisabledColor: =RGBA(200, 200, 200, 1)
+                                    Height: =Parent.Width*0.10
+                                    Icon: =Icon.ChevronDown
+                                    OnSelect: |
+                                      =If(
+                                          ThisItem.RowIndex < CountRows(colSortSetting),
+                                          With(
+                                              {
+                                                  nextRow: LookUp(
+                                                      colSortSetting,
+                                                      RowIndex = ThisItem.RowIndex + 1
+                                                  )
+                                              },
+                                              Patch(
+                                                  colSortSetting,
+                                                  ThisItem,
+                                                  {RowIndex: nextRow.RowIndex}
+                                              );
+                                              Patch(
+                                                  colSortSetting,
+                                                  nextRow,
+                                                  {RowIndex: ThisItem.RowIndex}
+                                              )
+                                          )
+                                      );
+
+                                      Select(Button_RebuildSortKey);
+                                    Tooltip: ="下へ移動"
+                                    Visible: =ThisItem.RowIndex < CountRows(colSortSetting)
+                                    Width: =Parent.Width*0.10
+                                    X: =Parent.Width*0.10
+                                    Y: =Parent.Width*0.02
+                  - Container_ViewRightTitle:
                       Control: GroupContainer@1.5.0
-                      Variant: ManualLayout
+                      Variant: AutoLayout
                       Properties:
                         FillPortions: =0
                         Height: =App.Width*0.15*0.2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
-                        X: =40
-                        Y: =40
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                      Children:
+                        - Button_RebuildSortKey:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              BorderStyle: =BorderStyle.None
+                              Color: =RGBA(255, 255, 255, 1)
+                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                              DisabledColor: =RGBA(161, 159, 157, 1)
+                              DisabledFill: =RGBA(242, 242, 241, 0)
+                              Fill: =RGBA(0, 120, 212, 1)
+                              Font: =Font.'Segoe UI'
+                              HoverBorderColor: =RGBA(0, 0, 0, 0)
+                              HoverColor: =RGBA(255, 255, 255, 1)
+                              HoverFill: =RGBA(16, 110, 190, 1)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =ForAll(
+                                    colProjects As _proj,
+
+                                    Patch(
+                                        colProjects,
+                                        _proj,
+                                        {
+                                            SortKey:
+
+                                            Sum(
+                                                AddColumns(
+                                                    Filter(
+                                                        colSortSetting,
+                                                        SortTypeIndex <> 0
+                                                    ),
+                                                    SortValue,
+
+                                                    Switch(
+                                                        ValueName,
+
+                                                        "VotedUserCount",
+                                                            _proj.VotedUserCount,
+
+                                                        "Score1",
+                                                            _proj.Score1,
+
+                                                        "Score2",
+                                                            _proj.Score2,
+
+                                                        "Score3",
+                                                            _proj.Score3,
+
+                                                        "Score4",
+                                                            _proj.Score4,
+
+                                                        "Score5",
+                                                            _proj.Score5,
+
+                                                        "TotalSum1",
+                                                            _proj.TotalSum1,
+
+                                                        "TotalSum2",
+                                                            _proj.TotalSum2,
+
+                                                        "TotalSum3",
+                                                            _proj.TotalSum3,
+
+                                                        "TotalSum4",
+                                                            _proj.TotalSum4,
+
+                                                        "TotalSum5",
+                                                            _proj.TotalSum5,
+
+                                                        0
+                                                    )
+                                                ),
+
+                                                If(
+                                                    SortTypeIndex = 1,
+                                                    SortValue,
+                                                    -SortValue
+                                                )
+
+                                                *
+
+                                                Power(
+                                                    1000,
+                                                    CountRows(colSortSetting) - RowIndex
+                                                )
+                                            )
+                                        }
+                                    )
+                                )
+                              PressedBorderColor: =RGBA(0, 69, 120, 1)
+                              PressedColor: =RGBA(255, 255, 255, 1)
+                              PressedFill: =RGBA(16, 110, 190, 1)
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              Text: =
+                              Visible: =false
+                              Width: =Parent.Height
