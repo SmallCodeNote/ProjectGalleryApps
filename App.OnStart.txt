@@ -49,7 +49,7 @@ ClearCollect(
             Summary: "This is a dummy summary for Project #" & Value & ". It provides a brief description of the project content.",
             Detail: "This is a detailed description area." & Char(10) & "Sample text for multi-line display check. " & Char(10) & "In actual operation, longer descriptive paragraphs will be provided here to demonstrate how long text behaves in the UI.",
             AppealGraphic: SampleImage,
-            ProjectPageURL: "https://sharepoint.com/sites/sample" & Text(Value, "00"),
+            ProjectPageURL: "https://www.microsoft.com/ja-jp/power-platform/products/power-apps",
             ModelsUsed: If(Mod(Value, 3) = 0, "GPT-4o, Claude 3.5", "GPT-4o"),
             CreatorName: Switch(Trunc(Rand() * 3) + 1, 1, "John Doe", 2, "Jane Smith", 3, "Robert Brown"),
             Department: Switch(Trunc(Rand() * 3) + 1, 1, "Sales", 2, "Development", 3, "HR"),
@@ -154,6 +154,9 @@ Set(
         {Value: "5"}
     )
 );
+Set(tableScoreMax,5);
+Set(tableScoreShowRating,true);
+
 
 With(
     {
