@@ -255,7 +255,7 @@ Screens:
                               BorderColor: =RGBA(245, 245, 245, 1)
                               FillPortions: =0
                               Height: |+
-                                =Self.TemplateHeight*CountRows(colClass)
+                                =Self.TemplateHeight * CountRows(colClass) +8
                               Items: =Sort(colClassProgress,Class)
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
@@ -368,6 +368,8 @@ Screens:
                             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                             Properties:
                               BorderColor: =RGBA(245, 245, 245, 1)
+                              FillPortions: =0
+                              Height: =Self.TemplateHeight * CountRows(colCategory) +8
                               Items: =Sort(colCategoryProgress,Category)
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
@@ -1505,6 +1507,19 @@ Screens:
                                     Icon: =Icon.Reset
                                     LayoutMinHeight: =16
                                     LayoutMinWidth: =16
+                                    OnSelect: |+
+                                      =Reset(Dropdown_colVotesSelector_ByRecordExist);
+
+                                      UpdateContext({varSelectedClass: Blank()});
+                                      Reset(ComboBox_colProjectSelector_ByClass);
+                                      UpdateContext({varSelectedCategory: Blank()});
+                                      Reset(ComboBox_colProjectSelector_ByCategory);
+
+                                      Reset(ComboBox_colProjectSelector_ByTag);
+
+
+
+
                                     PressedBorderColor: =RGBA(0, 0, 0, 0)
                                     PressedColor: =RGBA(16, 110, 190, 1)
                                     PressedFill: =RGBA(0, 0, 0, 0)
@@ -1543,7 +1558,7 @@ Screens:
                               DisabledFill: =RGBA(242, 242, 241, 0)
                               Fill: =RGBA(245, 245, 245, 1)
                               Font: =Font.'Segoe UI'
-                              Height: =App.Width*0.15*0.15
+                              Height: =App.Width*0.15*0.12
                               HoverBorderColor: =RGBA(16, 110, 190, 1)
                               HoverColor: =RGBA(50, 49, 48, 1)
                               HoverFill: =RGBA(245, 245, 245, 1)
@@ -1561,7 +1576,7 @@ Screens:
                               SelectionColor: =RGBA(50, 49, 48, 1)
                               SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: =Self.Height*0.4
-                              Width: =Parent.Width
+                              Width: =Parent.Width*0.8
                         - Label_ClassSelector:
                             Control: Label@2.5.1
                             Properties:
@@ -1573,12 +1588,11 @@ Screens:
                               DisabledColor: =RGBA(161, 159, 157, 1)
                               FocusedBorderThickness: =4
                               Font: =Font.'Segoe UI'
-                              Height: =Parent.Width*0.15
+                              Height: =Parent.Width*0.1
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               PaddingBottom: =0
-                              PaddingTop: =Parent.Width*0.05
-                              Size: =Self.Height*0.36
+                              Size: =Self.Height*0.6
                               Text: ="Class"
                               Width: =Parent.Width
                         - ComboBox_colProjectSelector_ByClass:
@@ -1604,7 +1618,7 @@ Screens:
                               DisplayFields: =["Name"]
                               Fill: =RGBA(245, 245, 245, 1)
                               Font: =Font.'Segoe UI'
-                              Height: =App.Width*0.15*0.15
+                              Height: =App.Width*0.15*0.12
                               HoverBorderColor: =RGBA(16, 110, 190, 1)
                               HoverColor: =RGBA(50, 49, 48, 1)
                               HoverFill: =RGBA(245, 245, 245, 1)
@@ -1621,7 +1635,7 @@ Screens:
                               SelectionColor: =RGBA(255, 255, 255, 1)
                               SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: =Self.Height*0.4
-                              Width: =Parent.Width
+                              Width: =Parent.Width*0.8
                         - Label_CategorySelector:
                             Control: Label@2.5.1
                             Properties:
@@ -1633,12 +1647,11 @@ Screens:
                               DisabledColor: =RGBA(161, 159, 157, 1)
                               FocusedBorderThickness: =4
                               Font: =Font.'Segoe UI'
-                              Height: =Parent.Width*0.15
+                              Height: =Parent.Width*0.1
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               PaddingBottom: =0
-                              PaddingTop: =Parent.Width*0.05
-                              Size: =Self.Height*0.36
+                              Size: =Self.Height*0.5
                               Text: ="Category"
                               Width: =Parent.Width
                         - ComboBox_colProjectSelector_ByCategory:
@@ -1659,7 +1672,7 @@ Screens:
                               DisplayFields: =["Name"]
                               Fill: =RGBA(245, 245, 245, 1)
                               Font: =Font.'Segoe UI'
-                              Height: =App.Width*0.15*0.15*2
+                              Height: =App.Width*0.15*0.12*2
                               HoverBorderColor: =RGBA(16, 110, 190, 1)
                               HoverColor: =RGBA(50, 49, 48, 1)
                               HoverFill: =RGBA(245, 245, 245, 1)
@@ -1671,13 +1684,14 @@ Screens:
                               PressedBorderColor: =RGBA(16, 110, 190, 1)
                               PressedColor: =RGBA(255, 255, 255, 1)
                               PressedFill: =RGBA(0, 120, 212, 1)
+                              Reset: =true
                               SearchFields: =["Name"]
                               SelectMultiple: =false
                               SelectionColor: =RGBA(255, 255, 255, 1)
                               SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: |+
                                 =Self.Height*0.4/2
-                              Width: =Parent.Width
+                              Width: =Parent.Width*0.8
                         - Label_TagSelector:
                             Control: Label@2.5.1
                             Properties:
@@ -1689,12 +1703,11 @@ Screens:
                               DisabledColor: =RGBA(161, 159, 157, 1)
                               FocusedBorderThickness: =4
                               Font: =Font.'Segoe UI'
-                              Height: =Parent.Width*0.15
+                              Height: =Parent.Width*0.1
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               PaddingBottom: =0
-                              PaddingTop: =Parent.Width*0.05
-                              Size: =Self.Height*0.36
+                              Size: =Self.Height*0.5
                               Text: ="Tag"
                               Width: =Parent.Width
                         - ComboBox_colProjectSelector_ByTag:
@@ -1708,13 +1721,15 @@ Screens:
                               ChevronHoverBackground: =RGBA(245, 245, 245, 1)
                               ChevronHoverFill: =RGBA(50, 49, 48, 1)
                               Color: =RGBA(50, 49, 48, 1)
+                              DefaultSelectedItems: |+
+                                =
                               DisabledBorderColor: =RGBA(0, 0, 0, 0)
                               DisabledColor: =RGBA(161, 159, 157, 1)
                               DisabledFill: =RGBA(242, 242, 241, 0)
                               DisplayFields: =["Name"]
                               Fill: =RGBA(245, 245, 245, 1)
                               Font: =Font.'Segoe UI'
-                              Height: =App.Width*0.15*0.15
+                              Height: =App.Width*0.15*0.12
                               HoverBorderColor: =RGBA(16, 110, 190, 1)
                               HoverColor: =RGBA(50, 49, 48, 1)
                               HoverFill: =RGBA(245, 245, 245, 1)
@@ -1722,6 +1737,7 @@ Screens:
                               Items: =colTag
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
+                              OnChange: =
                               PaddingLeft: =12
                               PressedBorderColor: =RGBA(16, 110, 190, 1)
                               PressedColor: =RGBA(255, 255, 255, 1)
@@ -1732,33 +1748,98 @@ Screens:
                               SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: |+
                                 =Self.Height*0.4
-                              Width: =Parent.Width
-                        - Label_ViewRightTitle_2:
-                            Control: Label@2.5.1
+                              Width: =Parent.Width*0.8
+                        - Separator_ViewRight:
+                            Control: Rectangle@2.3.0
                             Properties:
-                              Align: =Align.Center
                               BorderColor: =RGBA(0, 0, 0, 0)
-                              BorderStyle: =BorderStyle.None
-                              BorderThickness: =2
-                              Color: =RGBA(50, 49, 48, 1)
-                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                              DisabledColor: =RGBA(161, 159, 157, 1)
-                              FocusedBorderThickness: =4
-                              Font: =Font.'Segoe UI'
-                              FontWeight: =FontWeight.Bold
-                              Height: |
-                                =Parent.Width*0.15
+                              Fill: =RGBA(0, 0, 0, 0)
+                              Height: =16
+                              Width: =Parent.Width
+                              X: =0.00
+                        - Container_ViewRightTitle_2:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              FillPortions: =0
+                              Height: =Parent.Width*0.2
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: |+
-                                =Self.Height*0.4
-
-                              Text: ="Sorter"
                               Width: =Parent.Width
+                            Children:
+                              - Label_ViewRightTitle_3:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderStyle: =BorderStyle.None
+                                    BorderThickness: =2
+                                    Color: =RGBA(50, 49, 48, 1)
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    FocusedBorderThickness: =4
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: |
+                                      =Parent.Width*0.1
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: |
+                                      =Self.Height*0.6
+                                    Text: ="Sorter"
+                                    Width: =Parent.Width - Parent.Height*0.6-8
+                                    X: =40
+                                    Y: =40
+                              - Icon_ResetSelector_1:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Color: =RGBA(0, 120, 212, 1)
+                                    DisabledBorderColor: =RGBA(245, 245, 245, 1)
+                                    DisabledColor: =RGBA(225, 223, 221, 1)
+                                    DisabledFill: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderThickness: =4
+                                    Height: =Parent.Height*0.6
+                                    HoverBorderColor: =RGBA(0, 0, 0, 0)
+                                    HoverColor: =RGBA(16, 110, 190, 1)
+                                    HoverFill: =RGBA(0, 0, 0, 0)
+                                    Icon: =Icon.Reset
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: |
+                                      =Clear(colSortSetting);
+
+                                      ForAll(
+                                          Split("VotedUserCount,Score1,Score2,Score3,Score4,Score5,TotalSum1,TotalSum2,TotalSum3,TotalSum4,TotalSum5", ","),
+                                          Collect(
+                                              colSortSetting,
+                                              {
+                                                  RowIndex: CountRows(colSortSetting) + 1,
+                                                  ValueName: ThisRecord.Value,
+                                                  SortTypeIndex: If(ThisRecord.Value = "VotedUserCount", 1, 2)
+                                              }
+                                          )
+                                      );
+
+                                      Select(Button_RebuildSortKey);
+                                    PressedBorderColor: =RGBA(0, 0, 0, 0)
+                                    PressedColor: =RGBA(16, 110, 190, 1)
+                                    PressedFill: =RGBA(0, 0, 0, 0)
+                                    Width: =Parent.Height*0.6
+                        - Separator_ViewRight_1:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              Fill: =RGBA(0, 0, 0, 0)
+                              Height: =8
+                              Width: =Parent.Width
+                              X: =0.00
                         - Gallery_SortTypeSelector:
                             Control: Gallery@2.15.0
                             Variant: BrowseLayout_Vertical_TwoTextVariant_ver5.0
