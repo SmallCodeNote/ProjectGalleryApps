@@ -1,7 +1,14 @@
 Set(UserNameRef,"User1@example.com");
 
+
 Set(heightScaleFactor,9/16);
-Set(Gallery_View_WrapCount,2);
+Set(Gallery_View_WrapCount , 2.0);
+Set(Gallery_View_WrapRate , 1.0/2.0 );
+
+Set(tableScoreShowRating,true);
+Set(ScoreShowRating,true);
+
+
 Set(Rate1,0.5);
 Set(Rate2,0.6);
 
@@ -37,13 +44,44 @@ ClearCollect(
 );
 Set(colTagCount,CountRows(colTag));
 
+
+ClearCollect(
+    colSortType,
+    {ID: 0, TextLabel: "None"},
+    {ID: 1, TextLabel: "Asc"},
+    {ID: 2, TextLabel: "Desc"}
+);
+
+ClearCollect(
+    colLabelText,
+    {ID: 1, TextLabel: "Label1"},
+    {ID: 2, TextLabel: "Label2"},
+    {ID: 3, TextLabel: "Label3"},
+    {ID: 4, TextLabel: "Label4"},
+    {ID: 5, TextLabel: "Label5"}
+);
+
+Set(tableScoreMax,5);
+Set(
+    tableScore,
+    Table(
+        {Value: "-"},
+        {Value: "1"},
+        {Value: "2"},
+        {Value: "3"},
+        {Value: "4"},
+        {Value: "5"}
+    )
+);
+
+
 ClearCollect(
     colProjects,
     ForAll(
         Sequence(30),
         {
             ProjectID: Value,
-            Class: Index(colClass,RandBetween(1, colClassCount)).Name,
+            Class: Index(colClass,If(colClassCount>1, RandBetween(1, colClassCount),1)).Name,
             Category: Index(colCategory,RandBetween(1, colCategoryCount)).Name,
             Title: "Project_" & Text(Value, "000"),
             Summary: "This is a dummy summary for Project #" & Value & ". It provides a brief description of the project content.",
@@ -64,21 +102,21 @@ ClearCollect(
             TotalSum3: RandBetween(10, 100),
             TotalSum4: RandBetween(10, 100),
             TotalSum5: RandBetween(10, 100),
-            Tag: Index(colTag,RandBetween(1, colTagCount)).Name,
+            Tag: Index(colTag,If(colTagCount>1, RandBetween(1, colTagCount),1)).Name,
             VotedUserCount: Round(Rand() * 100, 0),
             SortKey: 0
         }
     )
 );
 Set(colProjectCount,CountRows(colProjects) );
-        
+   
 ClearCollect(
     colVotes,
     ForAll(
         Sequence(90),
         {
             VoteID: Value,
-            ProjectID: RandBetween(1, colProjectCount),
+            ProjectID: If(colProjectCount>1, RandBetween(1, colProjectCount),1),
             VoterNameEmail: "User" & RandBetween(1, 5) & "@example.com",
             Score1: RandBetween(1, 5),
             Score2: RandBetween(1, 5),
@@ -112,7 +150,7 @@ ForAll(
         )
     )
 );
-
+ 
 Clear(colSortSetting);
 
 ForAll(
@@ -126,38 +164,6 @@ ForAll(
         }
     )
 );
-
-ClearCollect(
-    colSortType,
-    {ID: 0, TextLabel: "None"},
-    {ID: 1, TextLabel: "Asc"},
-    {ID: 2, TextLabel: "Desc"}
-);
-
-ClearCollect(
-    colLabelText,
-    {ID: 1, TextLabel: "Label1"},
-    {ID: 2, TextLabel: "Label2"},
-    {ID: 3, TextLabel: "Label3"},
-    {ID: 4, TextLabel: "Label4"},
-    {ID: 5, TextLabel: "Label5"}
-);
-
-Set(
-    tableScore,
-    Table(
-        {Value: "-"},
-        {Value: "1"},
-        {Value: "2"},
-        {Value: "3"},
-        {Value: "4"},
-        {Value: "5"}
-    )
-);
-Set(tableScoreMax,5);
-Set(tableScoreShowRating,true);
-Set(ScoreShowRating,false);
-
 
 With(
     {
