@@ -4,7 +4,7 @@ Screens:
       Fill: =RGBA(255, 255, 255, 1)
       Height: =App.Height
       LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
-      OnVisible: |+
+      OnVisible: |
         =UpdateContext({varSelectedClass: Blank()});
         UpdateContext({varSelectedCategory: Blank()});
         Select(Label_ScreenTitle);
@@ -59,6 +59,7 @@ Screens:
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
+                        Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
                       Children:
                         - Label_ScreenTitle:
                             Control: Label@2.5.1
@@ -76,7 +77,6 @@ Screens:
                               Height: =Parent.Width*0.15
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              OnSelect: "=\r\nWith(\r\n    {\r\n        _userVotes: Filter(colVotes, VoterNameEmail = UserNameRef)\r\n    },\r\n    With(\r\n        {\r\n            _votedIds: Distinct(_userVotes, ProjectID)\r\n        },\r\n        ClearCollect(\r\n            colVoteProgress,\r\n\r\n            {\r\n                Status: \"voted\",\r\n                Count: CountRows(_votedIds)\r\n            },\r\n            \r\n            {\r\n                Status: \"unvoted\",\r\n                Count: CountRows(Filter(colProjects, Not(ProjectID in _votedIds)))\r\n            }\r\n        );\r\n        Set(VotedCount,CountRows(_votedIds) );\r\n        Set(VotedProgressPercent,100 * CountRows(_votedIds) / colProjectCount);\r\n    )\r\n);\r\n\r\nClearCollect(\r\n    colCategoryProgress,\r\n    ForAll(\r\n        Distinct(colProjects, Category) As _distinctTags,\r\n        With(\r\n            {\r\n                _totalCount: CountRows(Filter(colProjects, Category = _distinctTags.Value)),\r\n                _votedCount: CountRows(\r\n                    Distinct(\r\n                        Filter(\r\n                            colVotes, \r\n                            VoterNameEmail = UserNameRef && \r\n                            ProjectID in Filter(colProjects, Category = _distinctTags.Value).ProjectID\r\n                        ),\r\n                        ProjectID\r\n                    )\r\n                )\r\n            },\r\n            {\r\n                Category: _distinctTags.Value,\r\n                Progress: (_votedCount / _totalCount) * 100,\r\n                UnvotedCount: _totalCount - _votedCount,\r\n                TotalCount : _totalCount,\r\n                VotedCount : _votedCount\r\n            }\r\n        )\r\n    )\r\n);\r\n\r\nClearCollect(\r\n    colClassProgress,\r\n    ForAll(\r\n        Distinct(colProjects, Class) As _distinctClasses,\r\n        With(\r\n            {\r\n                _totalCount: CountRows(Filter(colProjects, Class = _distinctClasses.Value)),\r\n                \r\n                _votedCount: CountRows(\r\n                    Distinct(\r\n                        Filter(\r\n                            colVotes, \r\n                            VoterNameEmail = UserNameRef && \r\n                            ProjectID in Filter(colProjects, Class = _distinctClasses.Value).ProjectID\r\n                        ),\r\n                        ProjectID\r\n                    )\r\n                )\r\n            },\r\n            {\r\n                Class: _distinctClasses.Value,\r\n                Progress: (_votedCount / _totalCount) * 100, \r\n                UnvotedCount: _totalCount - _votedCount, \r\n                TotalCount : _totalCount,\r\n                VotedCount : _votedCount\r\n            }\r\n        )\r\n    )\r\n);\r\n"
                               PaddingBottom: =0
                               PaddingLeft: =0
                               PaddingRight: =0
@@ -97,32 +97,49 @@ Screens:
                         PaddingLeft: =8
                         PaddingRight: =8
                         PaddingTop: =8
+                        Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
                       Children:
-                        - Label_ViewLeftTitle:
-                            Control: Label@2.5.1
+                        - Container_ViewRightTitle_3:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
                             Properties:
-                              Align: =Align.Center
-                              BorderColor: =RGBA(0, 0, 0, 0)
-                              BorderStyle: =BorderStyle.None
-                              BorderThickness: =2
-                              Color: =RGBA(50, 49, 48, 1)
-                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                              DisabledColor: =RGBA(161, 159, 157, 1)
-                              FocusedBorderThickness: =4
-                              Font: =Font.'Segoe UI'
-                              FontWeight: =FontWeight.Bold
-                              Height: |+
-                                =Parent.Width*0.12
+                              FillPortions: =0
+                              Height: =Parent.Width*0.2
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: |+
-                                =Self.Height*0.6
-                              Text: ="Vote Progress"
-                              Width: =Parent.Width
+                              Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
+                              X: =40
+                              Y: =40
+                            Children:
+                              - Label_ViewLeftTitle:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Center
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderStyle: =BorderStyle.None
+                                    BorderThickness: =2
+                                    Color: =RGBA(50, 49, 48, 1)
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    FocusedBorderThickness: =4
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: |
+                                      =Parent.Width*0.12
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: |
+                                      =Self.Height*0.6
+                                    Text: ="Vote Progress"
+                                    Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
+                                    X: =40
+                                    Y: =40
                         - Label_TotalProgress:
                             Control: Label@2.5.1
                             Properties:
@@ -141,19 +158,45 @@ Screens:
                               PaddingTop: =Parent.Width*0.05
                               Size: =Self.Height*0.36
                               Text: ="Total"
-                              Width: =Parent.Width
-                        - Container_TotalProgressBar:
-                            Control: GroupContainer@1.5.0
-                            Variant: ManualLayout
+                              Width: =Label_ViewLeftTitle.Width
+                        - Gallery_TotalProgressBar:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                             Properties:
-                              BorderStyle: =BorderStyle.None
-                              DropShadow: =DropShadow.None
+                              BorderColor: =RGBA(245, 245, 245, 1)
                               FillPortions: =0
-                              Height: |+
-                                =Self.Width * 0.2
+                              Height: =Label_ViewLeftTitle.Width * 0.2 * 1 + 8
+                              Items: |-
+                                =With(
+                                    {
+                                        _userVotes: Filter(
+                                            colVotes,
+                                            VoterNameEmail = UserNameRef
+                                        )
+                                    },
+                                    With(
+                                        {
+                                            _votedIds: Distinct(
+                                                _userVotes,
+                                                ProjectID
+                                            )
+                                        },
+                                        Table(
+                                            {
+                                                Class:"Total Progress",
+                                                VotedCount: CountRows(_votedIds),
+                                                TotalCount: colProjectCount ,
+                                                Progress: If( colProjectCount = 0 || IsBlank(colProjectCount),0, 100 * CountRows(_votedIds) / colProjectCount )
+                                            }
+                                        )
+                                    )
+                                )
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              Width: =Parent.Width
+                              OnSelect: |-
+                                =UpdateContext({varSelectedClass: ThisItem.Class})
+                              TemplateSize: =Label_ViewLeftTitle.Width*0.2
+                              Width: =Label_ViewLeftTitle.Width
                             Children:
                               - Rectangle_TotalBackground:
                                   Control: Rectangle@2.3.0
@@ -161,31 +204,31 @@ Screens:
                                     BorderColor: =RGBA(0,0,0,0)
                                     Fill: =RGBA(230,230,230,1)
                                     Height: =Parent.Width/10
-                                    OnSelect: =
-                                    Width: =Parent.Width * 0.55
+                                    OnSelect: =Select(Parent)
+                                    Width: =Parent.TemplateWidth * 0.55
                                     Y: =Parent.Width/15
-                              - Rectangle_TotalProgress:
+                              - Rectangle_TotalProgressBar:
                                   Control: Rectangle@2.3.0
                                   Properties:
                                     BorderColor: =RGBA(0,0,0,0)
                                     Fill: |
                                       =Switch(
                                           true,
-                                          VotedProgressPercent < 30,
+                                          ThisItem.Progress < 30,
                                           RGBA(209,52,56,1),
 
-                                          VotedProgressPercent < 70,
+                                          ThisItem.Progress < 70,
                                           RGBA(255,185,0,1),
 
                                           RGBA(16,124,16,1)
                                       )
                                     Height: =Rectangle_TotalBackground.Height
-                                    OnSelect: =
+                                    OnSelect: =Select(Parent)
                                     Width: |
                                       =Rectangle_TotalBackground.Width *
                                        Min(
                                          Max(
-                                           VotedProgressPercent,
+                                           ThisItem.Progress,
                                            0
                                          ),
                                          100
@@ -199,13 +242,13 @@ Screens:
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
                                     Height: =Rectangle_TotalBackground.Height
-                                    OnSelect: =
+                                    OnSelect: =Select(Parent)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Size: =Rectangle_TotalBackground.Height*0.6
-                                    Text: =Text(VotedProgressPercent,"0") & "% (" & Text(VotedCount,"0") & "/" & Text(colProjectCount,"0") & ")"
+                                    Text: =Text(ThisItem.Progress,"0") & "% (" & Text(ThisItem.VotedCount,"0") & "/" & Text(ThisItem.TotalCount,"0") & ")"
                                     Width: =Parent.Width-Rectangle_TotalBackground.Width
                                     X: =Rectangle_TotalBackground.X+Rectangle_TotalBackground.Width
                                     Y: =Parent.Width/15
@@ -221,13 +264,13 @@ Screens:
                                     FocusedBorderThickness: =4
                                     Font: =Font.'Segoe UI'
                                     Height: =Parent.Width/15
-                                    OnSelect: =
+                                    OnSelect: =Select(Parent)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Size: =Parent.Width/15*0.6
-                                    Text: ="Total Progress"
+                                    Text: =ThisItem.Class
                                     Width: =Parent.Width
                         - Label_ClassProgressBar:
                             Control: Label@2.5.1
@@ -245,7 +288,7 @@ Screens:
                               PaddingTop: =Parent.Width*0.05
                               Size: =Self.Height*0.36
                               Text: ="Class"
-                              Width: =Parent.Width
+                              Width: =Label_ViewLeftTitle.Width
                               X: =40
                               Y: =40
                         - Gallery_ClassProgressBar:
@@ -254,17 +297,29 @@ Screens:
                             Properties:
                               BorderColor: =RGBA(245, 245, 245, 1)
                               FillPortions: =0
-                              Height: |+
-                                =Self.TemplateHeight * CountRows(colClass) +8
-                              Items: =Sort(colClassProgress,Class)
+                              Height: =Label_ViewLeftTitle.Width * 0.2 * colClassCount + 8
+                              Items: |-
+                                =ForAll(
+                                    Distinct(colProjects, Class),
+                                    With(
+                                        {
+                                            _totalCount:CountRows(Filter( colProjects,Class = Value ) ),
+                                            _votedCount: CountRows(Distinct( Filter(  colVotes, VoterNameEmail = UserNameRef &&  ProjectID in   Filter(colProjects, Class = Value).ProjectID  ), ProjectID) )
+                                        },
+                                        {
+                                            Class: Value,
+                                            Progress:If(_totalCount = 0 || IsBlank(_totalCount),0, (_votedCount / _totalCount) * 100),
+                                            VotedCount:_votedCount,
+                                            TotalCount:_totalCount
+                                        }
+                                    )
+                                )
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               OnSelect: |-
                                 =UpdateContext({varSelectedClass: ThisItem.Class})
-                              TemplateSize: =Parent.Width*0.2
-                              Width: =Parent.Width
-                              X: =40
-                              Y: =40
+                              TemplateSize: =Label_ViewLeftTitle.Width*0.2
+                              Width: =Label_ViewLeftTitle.Width
                             Children:
                               - Rectangle_ClassBackground:
                                   Control: Rectangle@2.3.0
@@ -272,8 +327,7 @@ Screens:
                                     BorderColor: =RGBA(0,0,0,0)
                                     Fill: =RGBA(230,230,230,1)
                                     Height: =Parent.Width/10
-                                    OnSelect: |-
-                                      =UpdateContext({varSelectedClass: ThisItem.Class})
+                                    OnSelect: =Select(Parent)
                                     Width: =Parent.TemplateWidth * 0.55
                                     Y: =Parent.Width/15
                               - Rectangle_ClassProgress:
@@ -292,8 +346,7 @@ Screens:
                                           RGBA(16,124,16,1)
                                       )
                                     Height: =Rectangle_ClassBackground.Height
-                                    OnSelect: |-
-                                      =UpdateContext({varSelectedClass: ThisItem.Class})
+                                    OnSelect: =Select(Parent)
                                     Width: |
                                       =Rectangle_ClassBackground.Width *
                                        Min(
@@ -312,8 +365,7 @@ Screens:
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
                                     Height: =Rectangle_ClassBackground.Height
-                                    OnSelect: |-
-                                      =UpdateContext({varSelectedClass: ThisItem.Class})
+                                    OnSelect: =Select(Parent)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -335,8 +387,7 @@ Screens:
                                     FocusedBorderThickness: =4
                                     Font: =Font.'Segoe UI'
                                     Height: =Parent.Width/15
-                                    OnSelect: |-
-                                      =UpdateContext({varSelectedClass: ThisItem.Class})
+                                    OnSelect: =Select(Parent)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -360,7 +411,7 @@ Screens:
                               PaddingTop: =Parent.Width*0.05
                               Size: =Self.Height*0.36
                               Text: ="Category"
-                              Width: =Parent.Width
+                              Width: =Label_ViewLeftTitle.Width
                               X: =40
                               Y: =40
                         - Gallery_CategoryProgressBar:
@@ -369,16 +420,28 @@ Screens:
                             Properties:
                               BorderColor: =RGBA(245, 245, 245, 1)
                               FillPortions: =0
-                              Height: =Self.TemplateHeight * CountRows(colCategory) +8
-                              Items: =Sort(colCategoryProgress,Category)
+                              Height: =Label_ViewLeftTitle.Width * 0.2 * colCategoryCount + 8
+                              Items: |-
+                                =ForAll(
+                                    Distinct(colProjects, Category),
+                                    With(
+                                        {
+                                            _totalCount:CountRows(Filter( colProjects,Category = Value ) ),
+                                            _votedCount: CountRows(Distinct( Filter(  colVotes, VoterNameEmail = UserNameRef &&  ProjectID in   Filter(colProjects, Category = Value).ProjectID  ), ProjectID) )
+                                        },
+                                        {
+                                            Category: Value, Progress:If(_totalCount = 0 || IsBlank(_totalCount) ,0, (_votedCount / _totalCount) * 100),
+                                            VotedCount:_votedCount,
+                                            TotalCount:_totalCount
+                                        }
+                                    )
+                                )
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               OnSelect: |-
                                 =UpdateContext({varSelectedCategory: ThisItem.Category})
-                              TemplateSize: =Parent.Width*0.2
-                              Width: =Parent.Width
-                              X: =40
-                              Y: =40
+                              TemplateSize: =Label_ViewLeftTitle.Width*0.2
+                              Width: =Label_ViewLeftTitle.Width
                             Children:
                               - Rectangle_CategoryBackground:
                                   Control: Rectangle@2.3.0
@@ -386,8 +449,7 @@ Screens:
                                     BorderColor: =RGBA(0,0,0,0)
                                     Fill: =RGBA(230,230,230,1)
                                     Height: =Parent.Width/10
-                                    OnSelect: |-
-                                      =UpdateContext({varSelectedCategory: ThisItem.Category})
+                                    OnSelect: =Select(Parent)
                                     Width: =Parent.TemplateWidth * 0.55
                                     Y: =Parent.Width/15
                               - Rectangle_CategoryProgress:
@@ -406,8 +468,7 @@ Screens:
                                           RGBA(16,124,16,1)
                                       )
                                     Height: =Rectangle_CategoryBackground.Height
-                                    OnSelect: |-
-                                      =UpdateContext({varSelectedCategory: ThisItem.Category})
+                                    OnSelect: =Select(Parent)
                                     Width: |
                                       =Rectangle_CategoryBackground.Width *
                                        Min(
@@ -426,18 +487,17 @@ Screens:
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
                                     Height: =Rectangle_CategoryBackground.Height
-                                    OnSelect: |-
-                                      =UpdateContext({varSelectedCategory: ThisItem.Category})
+                                    OnSelect: =Select(Parent)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Size: =Rectangle_CategoryBackground.Height*0.6
-                                    Text: =Text(ThisItem.Progress,"0") & "% (" & Text(ThisItem.VotedCount,"0") &"/" & Text(ThisItem.TotalCount,"0") & ")"
+                                    Text: =Text(ThisItem.Progress,"0") & "% (" & Text(ThisItem.VotedCount,"0") & "/" & Text(ThisItem.TotalCount,"0") & ")"
                                     Width: =Parent.Width-Rectangle_CategoryBackground.Width
                                     X: =Rectangle_CategoryBackground.X+Rectangle_CategoryBackground.Width
                                     Y: =Parent.Width/15
-                              - Label_CategoryProgressBar_Tag:
+                              - Label_CategoryProgressBar_Class:
                                   Control: Label@2.5.1
                                   Properties:
                                     BorderColor: =RGBA(0, 0, 0, 0)
@@ -449,8 +509,7 @@ Screens:
                                     FocusedBorderThickness: =4
                                     Font: =Font.'Segoe UI'
                                     Height: =Parent.Width/15
-                                    OnSelect: |-
-                                      =UpdateContext({varSelectedCategory: ThisItem.Category})
+                                    OnSelect: =Select(Parent)
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
@@ -496,13 +555,13 @@ Screens:
                               RadiusBottomRight: =0
                               RadiusTopLeft: =0
                               RadiusTopRight: =0
-                              Size: |+
+                              Size: |
                                 =Self.Height*0.5
                               Text: |-
                                 =If(tableScoreShowRating,"🔢","⭐")
                               Width: =Parent.Height
-                              X: |+
-                                =0
+                              X: |
+                                =Button_ViewScoreMode.Width+8
                         - Button_ViewScoreMode_1:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -535,7 +594,6 @@ Screens:
                               Text: |-
                                 =If(ScoreShowRating,"📄","⭐")
                               Width: =Parent.Height
-                              X: =Button_ViewScoreMode.Width+8
                               Y: =0.01999999999999602
             - Gallery_View:
                 Control: Gallery@2.15.0
@@ -568,32 +626,32 @@ Screens:
                             &&
 
                             (
-                                IsBlank(ComboBox_colProjectSelector_ByClass.Selected.Name)
-                                || ComboBox_colProjectSelector_ByClass.Selected.Name = "All"
-                                || Class = ComboBox_colProjectSelector_ByClass.Selected.Name
+                                IsBlank(Combobox_colProjectSelector_ByClass.Selected.Name)
+                                || Combobox_colProjectSelector_ByClass.Selected.Name = "All"
+                                || Class = Combobox_colProjectSelector_ByClass.Selected.Name
                             )
 
                             &&
 
                             (
-                                IsBlank(ComboBox_colProjectSelector_ByCategory.Selected.Name)
-                                || ComboBox_colProjectSelector_ByCategory.Selected.Name = "All"
-                                || Category = ComboBox_colProjectSelector_ByCategory.Selected.Name
+                                IsBlank(Combobox_colProjectSelector_ByCategory.Selected.Name)
+                                || Combobox_colProjectSelector_ByCategory.Selected.Name = "All"
+                                || Category = Combobox_colProjectSelector_ByCategory.Selected.Name
                             )
 
                             &&
 
                             (
-                                IsBlank(ComboBox_colProjectSelector_ByTag.Selected.Name)
-                                || ComboBox_colProjectSelector_ByTag.Selected.Name = "All"
-                                || Tag = ComboBox_colProjectSelector_ByTag.Selected.Name
+                                IsBlank(Combobox_colProjectSelector_ByTag.Selected.Name)
+                                || Combobox_colProjectSelector_ByTag.Selected.Name = "All"
+                                || Tag = Combobox_colProjectSelector_ByTag.Selected.Name
                             )
                         ),
                         SortKey,
                         SortOrder.Ascending
                     )
                     )
-                  TemplateSize: =Self.Width / Gallery_View_WrapCount*Rate1*heightScaleFactor *2 +Separator_GalleryView.Height
+                  TemplateSize: =Self.Width * Gallery_View_WrapRate * Rate1 * heightScaleFactor * 2 + Separator_GalleryView.Height
                   Width: =769.68
                   WrapCount: =Gallery_View_WrapCount
                   X: =394.26
@@ -617,7 +675,7 @@ Screens:
                         Height: =Label_ProjectTitle.Height+Label_ProjectCategory.Height
                         OnSelect: =Select(Parent)
                         Visible: =ThisItem.IsSelected
-                        Width: =10
+                        Width: =1
                         X: =0.00
                   - Dropdown_ProjectMyScore5:
                       Control: Classic/DropDown@2.3.1
@@ -681,8 +739,8 @@ Screens:
                         SelectionColor: =RGBA(50, 49, 48, 1)
                         SelectionFill: =RGBA(0, 120, 212, 1)
                         Size: =Self.Height * 0.6
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,5).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.12
+                        Visible: =!tableScoreShowRating && Len(LookUp(colLabelText,ID=5).TextLabel)>0
+                        Width: =Dropdown_ProjectMyScore1.Width
                         X: =Label_ProjectTotalSum1.X+Label_ProjectTotalSum1.Width
                         Y: =Label_Text5.Y
                   - Dropdown_ProjectMyScore4:
@@ -747,10 +805,10 @@ Screens:
                         SelectionColor: =RGBA(50, 49, 48, 1)
                         SelectionFill: =RGBA(0, 120, 212, 1)
                         Size: =Self.Height * 0.6
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,4).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.12
+                        Visible: =!tableScoreShowRating && Len(LookUp(colLabelText,ID=4).TextLabel)>0
+                        Width: =Dropdown_ProjectMyScore1.Width
                         X: =Label_ProjectTotalSum1.X+Label_ProjectTotalSum1.Width
-                        Y: |+
+                        Y: |
                           =Label_Text4.Y
                   - Dropdown_ProjectMyScore3:
                       Control: Classic/DropDown@2.3.1
@@ -814,8 +872,8 @@ Screens:
                         SelectionColor: =RGBA(50, 49, 48, 1)
                         SelectionFill: =RGBA(0, 120, 212, 1)
                         Size: =Self.Height * 0.6
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,3).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.12
+                        Visible: =!tableScoreShowRating && Len(LookUp(colLabelText,ID=3).TextLabel)>0
+                        Width: =Dropdown_ProjectMyScore1.Width
                         X: =Label_ProjectTotalSum1.X+Label_ProjectTotalSum1.Width
                         Y: =Label_Text3.Y
                   - Dropdown_ProjectMyScore2:
@@ -880,8 +938,8 @@ Screens:
                         SelectionColor: =RGBA(50, 49, 48, 1)
                         SelectionFill: =RGBA(0, 120, 212, 1)
                         Size: =Self.Height * 0.6
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,2).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.12
+                        Visible: =!tableScoreShowRating && Len(LookUp(colLabelText,ID=2).TextLabel)>0
+                        Width: =Dropdown_ProjectMyScore1.Width
                         X: =Label_ProjectTotalSum1.X+Label_ProjectTotalSum1.Width
                         Y: =Label_Text2.Y
                   - Dropdown_ProjectMyScore1:
@@ -946,8 +1004,8 @@ Screens:
                         SelectionColor: =RGBA(50, 49, 48, 1)
                         SelectionFill: =RGBA(0, 120, 212, 1)
                         Size: =Self.Height * 0.6
-                        Visible: =!tableScoreShowRating && Len(Index(colLabelText,1).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.12
+                        Visible: =!tableScoreShowRating && Len(LookUp(colLabelText,ID=1).TextLabel)>0
+                        Width: =Parent.Width*Gallery_View_WrapRate*0.12
                         X: =Label_ProjectTotalSum1.X+Label_ProjectTotalSum1.Width
                         Y: =Label_Text1.Y
                   - Label_ProjectTotalSum5:
@@ -963,12 +1021,12 @@ Screens:
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Bold
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum5
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.08
+                        Width: =Label_ProjectTotalSum1.Width
                         X: =Label_Text1.X + Label_Text1.Width
                         Y: =Label_Text5.Y
                   - Label_ProjectTotalSum4:
@@ -984,14 +1042,14 @@ Screens:
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Bold
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum4
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.08
+                        Width: =Label_ProjectTotalSum1.Width
                         X: =Label_Text1.X + Label_Text1.Width
-                        Y: |+
+                        Y: |
                           =Label_Text4.Y
                   - Label_ProjectTotalSum3:
                       Control: Label@2.5.1
@@ -1006,12 +1064,12 @@ Screens:
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Bold
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum3
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.08
+                        Width: =Label_ProjectTotalSum1.Width
                         X: =Label_Text1.X + Label_Text1.Width
                         Y: =Label_Text3.Y
                   - Label_ProjectTotalSum2:
@@ -1027,12 +1085,12 @@ Screens:
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Bold
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum2
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.08
+                        Width: =Label_ProjectTotalSum1.Width
                         X: =Label_Text1.X + Label_Text1.Width
                         Y: =Label_Text2.Y
                   - Label_ProjectTotalSum1:
@@ -1048,12 +1106,12 @@ Screens:
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
                         FontWeight: =FontWeight.Bold
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.TotalSum1
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.08
+                        Width: =Parent.Width*Gallery_View_WrapRate*0.08
                         X: =Label_Text1.X + Label_Text1.Width
                         Y: =Label_Text1.Y
                   - Label_ProjectScore5:
@@ -1074,7 +1132,7 @@ Screens:
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score5
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.05
+                        Width: =Label_ProjectScore1.Width
                         X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: =Label_Text5.Y
                   - Label_ProjectScore4:
@@ -1095,9 +1153,9 @@ Screens:
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score4
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.05
+                        Width: =Label_ProjectScore1.Width
                         X: =Rating_Score_1.X + Rating_Score_1.Width
-                        Y: |+
+                        Y: |
                           =Label_Text4.Y
                   - Label_ProjectScore3:
                       Control: Label@2.5.1
@@ -1117,7 +1175,7 @@ Screens:
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score3
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.05
+                        Width: =Label_ProjectScore1.Width
                         X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: =Label_Text3.Y
                   - Label_ProjectScore2:
@@ -1138,7 +1196,7 @@ Screens:
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score2
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.05
+                        Width: =Label_ProjectScore1.Width
                         X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: =Label_Text2.Y
                   - Label_ProjectScore1:
@@ -1159,7 +1217,7 @@ Screens:
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Score1
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.05
+                        Width: =Parent.Width*Gallery_View_WrapRate*0.05
                         X: =Rating_Score_1.X + Rating_Score_1.Width
                         Y: =Label_Text1.Y
                   - Label_Text5:
@@ -1176,10 +1234,10 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,5).TextLabel
-                        Visible: =Len(Index(colLabelText,5).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
-                        X: =Parent.Width/Gallery_View_WrapCount*Rate2
+                        Text: =LookUp(colLabelText,ID=5).TextLabel
+                        Visible: =Len(LookUp(colLabelText,ID=5).TextLabel)>0
+                        Width: =Label_Text1.Width
+                        X: =Parent.Width*Gallery_View_WrapRate*Rate2
                         Y: =Label_ProjectDetail.Y+Self.Height*4
                   - Label_Text4:
                       Control: Label@2.5.1
@@ -1195,10 +1253,10 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,4).TextLabel
-                        Visible: =Len(Index(colLabelText,4).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
-                        X: =Parent.Width/Gallery_View_WrapCount*Rate2
+                        Text: =LookUp(colLabelText,ID=4).TextLabel
+                        Visible: =Len(LookUp(colLabelText,ID=4).TextLabel)>0
+                        Width: =Label_Text1.Width
+                        X: =Parent.Width*Gallery_View_WrapRate*Rate2
                         Y: =Label_ProjectDetail.Y+Self.Height*3
                   - Label_Text3:
                       Control: Label@2.5.1
@@ -1214,10 +1272,10 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,3).TextLabel
-                        Visible: =Len(Index(colLabelText,3).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
-                        X: =Parent.Width/Gallery_View_WrapCount*Rate2
+                        Text: =LookUp(colLabelText,ID=3).TextLabel
+                        Visible: =Len(LookUp(colLabelText,ID=3).TextLabel)>0
+                        Width: =Label_Text1.Width
+                        X: =Parent.Width*Gallery_View_WrapRate*Rate2
                         Y: =Label_ProjectDetail.Y+Self.Height*2
                   - Label_Text2:
                       Control: Label@2.5.1
@@ -1233,10 +1291,10 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,2).TextLabel
-                        Visible: =Len(Index(colLabelText,2).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
-                        X: =Parent.Width/Gallery_View_WrapCount*Rate2
+                        Text: =LookUp(colLabelText,ID=2).TextLabel
+                        Visible: =Len(LookUp(colLabelText,ID=2).TextLabel)>0
+                        Width: =Label_Text1.Width
+                        X: =Parent.Width*Gallery_View_WrapRate*Rate2
                         Y: =Label_ProjectDetail.Y+Self.Height
                   - Label_Text1:
                       Control: Label@2.5.1
@@ -1252,10 +1310,10 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,1).TextLabel
-                        Visible: =Len(Index(colLabelText,1).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
-                        X: =Parent.Width/Gallery_View_WrapCount*Rate2
+                        Text: =LookUp(colLabelText,ID=1).TextLabel
+                        Visible: =Len(LookUp(colLabelText,ID= 1).TextLabel)>0
+                        Width: =Parent.Width*Gallery_View_WrapRate*0.15
+                        X: =Parent.Width*Gallery_View_WrapRate*Rate2
                         Y: =Label_ProjectDetail.Y
                   - Label_ProjectTag:
                       Control: Label@2.5.1
@@ -1268,13 +1326,13 @@ Screens:
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: |+
+                        Height: |
                           =Image_GalleryView.Height*0.125
                         OnSelect: =Select(Parent)
                         PaddingLeft: =12
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Tag
-                        Width: =Parent.Width/Gallery_View_WrapCount*Rate1
+                        Width: =Parent.Width*Gallery_View_WrapRate*Rate1
                         Y: =Label_ProjectModelNames.Y+Label_ProjectModelNames.Height
                   - Label_ProjectModelNames:
                       Control: Label@2.5.1
@@ -1287,13 +1345,13 @@ Screens:
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: |+
+                        Height: |
                           =Image_GalleryView.Height*0.125
                         OnSelect: =Select(Parent)
                         PaddingLeft: =12
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.ModelsUsed
-                        Width: =Parent.Width/Gallery_View_WrapCount*Rate1
+                        Width: =Parent.Width*Gallery_View_WrapRate*Rate1
                         Y: =Label_ProjectSummary.Y+Label_ProjectSummary.Height
                   - Label_ProjectCreaterName:
                       Control: Label@2.5.1
@@ -1306,12 +1364,12 @@ Screens:
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: |+
+                        Height: |
                           =Image_GalleryView.Height*0.125
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.CreatorName
-                        Width: =Parent.Width/Gallery_View_WrapCount*Rate1*0.5
+                        Width: =Parent.Width*Gallery_View_WrapRate*Rate1*0.5
                         X: =Label_ProjectDepartment.X+Label_ProjectDepartment.Width
                         Y: =Label_ProjectTag.Y+Label_ProjectTag.Height
                   - Label_ProjectDepartment:
@@ -1325,13 +1383,13 @@ Screens:
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: |+
+                        Height: |
                           =Image_GalleryView.Height*0.125
                         OnSelect: =Select(Parent)
                         PaddingLeft: =12
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Department
-                        Width: =Parent.Width/Gallery_View_WrapCount*Rate1*0.5
+                        Width: =Parent.Width*Gallery_View_WrapRate*Rate1*0.5
                         Y: =Label_ProjectTag.Y+Label_ProjectTag.Height
                   - Label_ProjectSummary:
                       Control: Label@2.5.1
@@ -1344,8 +1402,8 @@ Screens:
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         FocusedBorderThickness: =4
                         Font: =Font.'Segoe UI'
-                        Height: |+
-                          =Parent.Width/Gallery_View_WrapCount*Rate1*heightScaleFactor*0.5
+                        Height: |
+                          =Parent.Width*Gallery_View_WrapRate*Rate1*heightScaleFactor*0.5
                         LineHeight: =1.1
                         OnSelect: =Select(Parent)
                         PaddingBottom: =3
@@ -1354,11 +1412,11 @@ Screens:
                         Size: =Self.Height * 0.6 / 4
                         Text: =ThisItem.Summary
                         VerticalAlign: =VerticalAlign.Top
-                        Width: =Parent.Width/Gallery_View_WrapCount*Rate1
-                        X: |+
+                        Width: =Parent.Width*Gallery_View_WrapRate*Rate1
+                        X: |
                           =0
-                        Y: |+
-                          =Parent.Width/Gallery_View_WrapCount*Rate1*heightScaleFactor*0.375
+                        Y: |
+                          =Parent.Width*Gallery_View_WrapRate*Rate1*heightScaleFactor*0.375
                   - Label_ProjectCategory:
                       Control: Label@2.5.1
                       Properties:
@@ -1367,7 +1425,7 @@ Screens:
                         DisabledColor: =RGBA(161, 159, 157, 1)
                         Font: =Font.'Segoe UI'
                         FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
-                        Height: |+
+                        Height: |
                           =Image_GalleryView.Height*0.125
                         OnSelect: =Select(Parent)
                         PaddingBottom: =0
@@ -1377,8 +1435,8 @@ Screens:
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Category
                         VerticalAlign: =VerticalAlign.Top
-                        Width: =Parent.Width/Gallery_View_WrapCount*Rate1
-                        X: |+
+                        Width: =Parent.Width*Gallery_View_WrapRate*Rate1
+                        X: |
                           =0
                         Y: =Label_ProjectTitle.Height
                   - Label_ProjectSortIndex:
@@ -1402,8 +1460,8 @@ Screens:
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.VotedUserCount
                         VerticalAlign: =VerticalAlign.Top
-                        Width: =Parent.Width/Gallery_View_WrapCount *0.2
-                        X: =Parent.Width/Gallery_View_WrapCount *0.8
+                        Width: =Parent.Width*Gallery_View_WrapRate *0.2
+                        X: =Parent.Width*Gallery_View_WrapRate *0.8
                         Y: =Label_ProjectClass.Height
                   - Label_ProjectClass:
                       Control: Label@2.5.1
@@ -1423,8 +1481,8 @@ Screens:
                         PaddingRight: =15
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Class
-                        Width: =Parent.Width/Gallery_View_WrapCount *0.2
-                        X: =Parent.Width/Gallery_View_WrapCount *0.8
+                        Width: =Parent.Width*Gallery_View_WrapRate *0.2
+                        X: =Parent.Width*Gallery_View_WrapRate *0.8
                   - Label_ProjectTitle:
                       Control: Label@2.5.1
                       Properties:
@@ -1435,7 +1493,7 @@ Screens:
                         DisabledFill: =RGBA(204, 218, 228, 1)
                         Font: =Font.'Segoe UI'
                         FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
-                        Height: |+
+                        Height: |
                           =Image_GalleryView.Height*0.25
                         OnSelect: =Select(Parent)
                         PaddingBottom: =0
@@ -1445,7 +1503,7 @@ Screens:
                         Size: =Self.Height * 0.6
                         Text: =ThisItem.Title
                         VerticalAlign: =VerticalAlign.Top
-                        Width: =Parent.Width/Gallery_View_WrapCount *0.8
+                        Width: =Parent.Width*Gallery_View_WrapRate *0.8
                   - Image_GalleryView:
                       Control: Image@2.2.3
                       Properties:
@@ -1454,7 +1512,7 @@ Screens:
                         DisabledBorderColor: =RGBA(0, 0, 0, 128)
                         DisabledFill: =RGBA(0, 0, 0, 0)
                         FocusedBorderThickness: =4
-                        Height: =Parent.Width/Gallery_View_WrapCount*Rate1*heightScaleFactor
+                        Height: =Parent.Width*Gallery_View_WrapRate*Rate1*heightScaleFactor
                         HoverBorderColor: =RGBA(0, 0, 0, 0)
                         HoverFill: =RGBA(0, 0, 0, 0)
                         Image: =ThisItem.AppealGraphic
@@ -1469,8 +1527,8 @@ Screens:
                         RadiusBottomRight: =8
                         RadiusTopLeft: =8
                         RadiusTopRight: =8
-                        Width: =Parent.Width/Gallery_View_WrapCount*Rate1
-                        X: =Parent.Width/Gallery_View_WrapCount*Rate1
+                        Width: =Parent.Width*Gallery_View_WrapRate*Rate1
+                        X: =Parent.Width*Gallery_View_WrapRate*Rate1
                         Y: =Label_ProjectTitle.Height
                   - Label_ProjectDetail:
                       Control: Label@2.5.1
@@ -1489,7 +1547,7 @@ Screens:
                         Text: =ThisItem.Detail
                         VerticalAlign: =VerticalAlign.Top
                         Visible: =!ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*Rate2
+                        Width: =Parent.Width*Gallery_View_WrapRate*Rate2
                         Y: =Label_ProjectTitle.Height+Image_GalleryView.Height
                   - Rating_MyScore_5:
                       Control: Rating@2.1.0
@@ -1499,9 +1557,9 @@ Screens:
                         BorderThickness: =2
                         Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score5),0)
                         FocusedBorderThickness: =4
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |+
                           =With(
                               {
@@ -1531,8 +1589,8 @@ Screens:
 
                         OnSelect: =Select(Parent)
                         RatingFill: =Rating_MyScore_1.RatingFill
-                        Visible: =tableScoreShowRating && Len(Index(colLabelText,5).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 5).TextLabel)>0
+                        Width: =Rating_MyScore_1.Width
                         X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text5.Y
                   - Rating_MyScore_4:
@@ -1543,9 +1601,9 @@ Screens:
                         BorderThickness: =2
                         Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score4),0)
                         FocusedBorderThickness: =4
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |+
                           =With(
                               {
@@ -1575,8 +1633,8 @@ Screens:
 
                         OnSelect: =Select(Parent)
                         RatingFill: =Rating_MyScore_1.RatingFill
-                        Visible: =tableScoreShowRating && Len(Index(colLabelText,4).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 4).TextLabel)>0
+                        Width: =Rating_MyScore_1.Width
                         X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text4.Y
                   - Rating_MyScore_3:
@@ -1587,9 +1645,9 @@ Screens:
                         BorderThickness: =2
                         Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score3),0)
                         FocusedBorderThickness: =4
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |+
                           =With(
                               {
@@ -1619,8 +1677,8 @@ Screens:
 
                         OnSelect: =Select(Parent)
                         RatingFill: =Rating_MyScore_1.RatingFill
-                        Visible: =tableScoreShowRating && Len(Index(colLabelText,3).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 3).TextLabel)>0
+                        Width: =Rating_MyScore_1.Width
                         X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text3.Y
                   - Rating_MyScore_2:
@@ -1631,9 +1689,9 @@ Screens:
                         BorderThickness: =2
                         Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score2),0)
                         FocusedBorderThickness: =4
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |+
                           =With(
                               {
@@ -1662,8 +1720,8 @@ Screens:
 
                         OnSelect: =Select(Parent)
                         RatingFill: =Rating_MyScore_1.RatingFill
-                        Visible: =tableScoreShowRating && Len(Index(colLabelText,2).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 2).TextLabel)>0
+                        Width: =Rating_MyScore_1.Width
                         X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text2.Y
                   - Rating_MyScore_1:
@@ -1674,10 +1732,10 @@ Screens:
                         BorderThickness: =2
                         Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score1),0)
                         FocusedBorderThickness: =4
-                        Height: |+
+                        Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
-                        OnChange: |+
+                        Max: =Max(1,tableScoreMax)
+                        OnChange: |
                           =With(
                               {
                                   _selectedScore: Self.Value,
@@ -1704,8 +1762,8 @@ Screens:
                           Select( Button_totalScoreUpdate);
                         OnSelect: =Select(Parent)
                         RatingFill: =If(IsBlank(LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef)),RGBA(255, 0, 0, 1), RGBA(16, 110, 190, 1))
-                        Visible: =tableScoreShowRating && Len(Index(colLabelText,1).TextLabel)>0
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 1).TextLabel)>0
+                        Width: =Parent.Width*Gallery_View_WrapRate*0.15
                         X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
                         Y: =Label_Text1.Y
                   - Label_Text5_1:
@@ -1722,9 +1780,9 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,5).TextLabel
+                        Text: =LookUp(colLabelText,ID= 5).TextLabel
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Label_Text1_1.Width
                         Y: =Label_ProjectDetail.Y+Self.Height*4
                   - Label_Text4_1:
                       Control: Label@2.5.1
@@ -1740,9 +1798,9 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,4).TextLabel
+                        Text: =LookUp(colLabelText,ID= 4).TextLabel
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Label_Text1_1.Width
                         Y: =Label_ProjectDetail.Y+Self.Height*3
                   - Label_Text3_1:
                       Control: Label@2.5.1
@@ -1758,9 +1816,9 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,3).TextLabel
+                        Text: =LookUp(colLabelText,ID= 3).TextLabel
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Label_Text1_1.Width
                         Y: =Label_ProjectDetail.Y+Self.Height*2
                   - Label_Text2_1:
                       Control: Label@2.5.1
@@ -1776,9 +1834,9 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,2).TextLabel
+                        Text: =LookUp(colLabelText,ID= 2).TextLabel
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Label_Text1_1.Width
                         Y: =Label_ProjectDetail.Y+Self.Height
                   - Label_Text1_1:
                       Control: Label@2.5.1
@@ -1794,9 +1852,9 @@ Screens:
                         Height: =Label_ProjectDetail.Height/5
                         OnSelect: =Select(Parent)
                         Size: =Self.Height * 0.6
-                        Text: =Index(colLabelText,1).TextLabel
+                        Text: =LookUp(colLabelText,ID= 1).TextLabel
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Parent.Width*Gallery_View_WrapRate*0.15
                         Y: =Label_ProjectDetail.Y
                   - Rating_Score_5:
                       Control: Rating@2.1.0
@@ -1809,7 +1867,7 @@ Screens:
                         FocusedBorderThickness: =4
                         Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |
                           =With(
                               {
@@ -1837,7 +1895,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Rating_Score_1.Width
                         X: =Label_Text1_1.Width
                         Y: =Label_Text5.Y
                   - Rating_Score_4:
@@ -1851,7 +1909,7 @@ Screens:
                         FocusedBorderThickness: =4
                         Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |
                           =With(
                               {
@@ -1879,7 +1937,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Rating_Score_1.Width
                         X: =Label_Text1_1.Width
                         Y: =Label_Text4.Y
                   - Rating_Score_3:
@@ -1893,7 +1951,7 @@ Screens:
                         FocusedBorderThickness: =4
                         Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |
                           =With(
                               {
@@ -1921,7 +1979,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Rating_Score_1.Width
                         X: =Label_Text1_1.Width
                         Y: =Label_Text3.Y
                   - Rating_Score_2:
@@ -1935,7 +1993,7 @@ Screens:
                         FocusedBorderThickness: =4
                         Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |
                           =With(
                               {
@@ -1963,7 +2021,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Rating_Score_1.Width
                         X: =Label_Text1_1.Width
                         Y: =Label_Text2.Y
                   - Rating_Score_1:
@@ -1977,7 +2035,7 @@ Screens:
                         FocusedBorderThickness: =4
                         Height: |
                           =Label_ProjectDetail.Height/5
-                        Max: =tableScoreMax
+                        Max: =Max(1,tableScoreMax)
                         OnChange: |
                           =With(
                               {
@@ -2005,7 +2063,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         RatingFill: =RGBA(54, 176, 75, 1)
                         Visible: =ScoreShowRating
-                        Width: =Parent.Width/Gallery_View_WrapCount*0.15
+                        Width: =Parent.Width*Gallery_View_WrapRate*0.15
                         X: =Label_Text1_1.Width
                         Y: =Label_Text1.Y
             - Container_ViewRight:
@@ -2042,7 +2100,7 @@ Screens:
                         PaddingLeft: =8
                         PaddingRight: =8
                         PaddingTop: =8
-                        Width: =Parent.Width
+                        Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
                       Children:
                         - Container_ViewRightTitle_1:
                             Control: GroupContainer@1.5.0
@@ -2054,7 +2112,7 @@ Screens:
                               LayoutDirection: =LayoutDirection.Horizontal
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              Width: =Parent.Width
+                              Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
                             Children:
                               - Label_ViewRightTitle_1:
                                   Control: Label@2.5.1
@@ -2103,11 +2161,11 @@ Screens:
                                       =Reset(Dropdown_colVotesSelector_ByRecordExist);
 
                                       UpdateContext({varSelectedClass: Blank()});
-                                      Reset(ComboBox_colProjectSelector_ByClass);
+                                      Reset(Combobox_colProjectSelector_ByClass);
                                       UpdateContext({varSelectedCategory: Blank()});
-                                      Reset(ComboBox_colProjectSelector_ByCategory);
+                                      Reset(Combobox_colProjectSelector_ByCategory);
 
-                                      Reset(ComboBox_colProjectSelector_ByTag);
+                                      Reset(Combobox_colProjectSelector_ByTag);
 
 
 
@@ -2133,7 +2191,7 @@ Screens:
                               PaddingBottom: =0
                               Size: =Self.Height*0.5
                               Text: ="VoteStatus"
-                              Width: =Parent.Width
+                              Width: =Container_ViewRightTitle_1.Width
                         - Dropdown_colVotesSelector_ByRecordExist:
                             Control: Classic/DropDown@2.3.1
                             Properties:
@@ -2184,49 +2242,38 @@ Screens:
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               PaddingBottom: =0
-                              Size: =Self.Height*0.6
+                              Size: |+
+                                =Self.Height*0.5
                               Text: ="Class"
-                              Width: =Parent.Width
-                        - ComboBox_colProjectSelector_ByClass:
-                            Control: Classic/ComboBox@2.4.0
+                              Width: =Container_ViewRightTitle_1.Width
+                        - Combobox_colProjectSelector_ByClass:
+                            Control: ModernCombobox@1.1.3
                             Properties:
-                              BorderColor: =RGBA(245, 245, 245, 1)
-                              ChevronBackground: =RGBA(245, 245, 245, 1)
-                              ChevronDisabledBackground: =RGBA(242, 242, 241, 0)
-                              ChevronDisabledFill: =RGBA(161, 159, 157, 1)
-                              ChevronFill: =RGBA(50, 49, 48, 1)
-                              ChevronHoverBackground: =RGBA(245, 245, 245, 1)
-                              ChevronHoverFill: =RGBA(50, 49, 48, 1)
-                              Color: =RGBA(50, 49, 48, 1)
-                              DefaultSelectedItems: |+
+                              DefaultSelectedItems: |
                                 =If(
                                     IsBlank(varSelectedClass),
-                                    [], 
-                                    LookUp(colClass, Name = varSelectedClass)
+                                    [],
+                                    [LookUp(colClass, Name = varSelectedClass)]
                                 )
-                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                              DisabledColor: =RGBA(161, 159, 157, 1)
-                              DisabledFill: =RGBA(242, 242, 241, 0)
-                              DisplayFields: =["Name"]
-                              Fill: =RGBA(245, 245, 245, 1)
-                              Font: =Font.'Segoe UI'
                               Height: =App.Width*0.15*0.12
-                              HoverBorderColor: =RGBA(16, 110, 190, 1)
-                              HoverColor: =RGBA(50, 49, 48, 1)
-                              HoverFill: =RGBA(245, 245, 245, 1)
                               InputTextPlaceholder: ="All"
+                              IsSearchable: =false
+                              ItemDisplayText: =ThisItem.Name
                               Items: =colClass
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
+                              OnChange: |-
+                                =Set(
+                                    varSelectedClass,
+                                    Self.Selected.Name
+                                )
+                              PaddingBottom: =0
                               PaddingLeft: =12
-                              PressedBorderColor: =RGBA(16, 110, 190, 1)
-                              PressedColor: =RGBA(255, 255, 255, 1)
-                              PressedFill: =RGBA(0, 120, 212, 1)
-                              SearchFields: =["Name"]
+                              PaddingRight: =5
+                              PaddingTop: =0
                               SelectMultiple: =false
-                              SelectionColor: =RGBA(255, 255, 255, 1)
-                              SelectionFill: =RGBA(0, 120, 212, 1)
-                              Size: =Self.Height*0.4
+                              Size: |+
+                                =Self.Height*0.55
                               Width: =Parent.Width*0.8
                         - Label_CategorySelector:
                             Control: Label@2.5.1
@@ -2245,44 +2292,36 @@ Screens:
                               PaddingBottom: =0
                               Size: =Self.Height*0.5
                               Text: ="Category"
-                              Width: =Parent.Width
-                        - ComboBox_colProjectSelector_ByCategory:
-                            Control: Classic/ComboBox@2.4.0
+                              Width: =Container_ViewRightTitle_1.Width
+                        - Combobox_colProjectSelector_ByCategory:
+                            Control: ModernCombobox@1.1.3
                             Properties:
-                              BorderColor: =RGBA(245, 245, 245, 1)
-                              ChevronBackground: =RGBA(245, 245, 245, 1)
-                              ChevronDisabledBackground: =RGBA(242, 242, 241, 0)
-                              ChevronDisabledFill: =RGBA(161, 159, 157, 1)
-                              ChevronFill: =RGBA(50, 49, 48, 1)
-                              ChevronHoverBackground: =RGBA(245, 245, 245, 1)
-                              ChevronHoverFill: =RGBA(50, 49, 48, 1)
-                              Color: =RGBA(50, 49, 48, 1)
-                              DefaultSelectedItems: =If(IsBlank(varSelectedCategory), [], LookUp(colCategory, Name = varSelectedCategory))
-                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                              DisabledColor: =RGBA(161, 159, 157, 1)
-                              DisabledFill: =RGBA(242, 242, 241, 0)
-                              DisplayFields: =["Name"]
-                              Fill: =RGBA(245, 245, 245, 1)
-                              Font: =Font.'Segoe UI'
+                              DefaultSelectedItems: |
+                                =If(
+                                    IsBlank(varSelectedCategory),
+                                    [],
+                                    [LookUp(colCategory, Name = varSelectedCategory)]
+                                )
                               Height: =App.Width*0.15*0.12*2
-                              HoverBorderColor: =RGBA(16, 110, 190, 1)
-                              HoverColor: =RGBA(50, 49, 48, 1)
-                              HoverFill: =RGBA(245, 245, 245, 1)
                               InputTextPlaceholder: ="All"
+                              IsSearchable: =false
+                              ItemDisplayText: =ThisItem.Name
                               Items: =colCategory
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
+                              OnChange: |-
+                                =Set(
+                                    varSelectedCategory,
+                                    Self.Selected.Name
+                                )
+                              PaddingBottom: =0
                               PaddingLeft: =12
-                              PressedBorderColor: =RGBA(16, 110, 190, 1)
-                              PressedColor: =RGBA(255, 255, 255, 1)
-                              PressedFill: =RGBA(0, 120, 212, 1)
-                              Reset: =true
-                              SearchFields: =["Name"]
+                              PaddingRight: =5
+                              PaddingTop: =0
                               SelectMultiple: =false
-                              SelectionColor: =RGBA(255, 255, 255, 1)
-                              SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: |+
-                                =Self.Height*0.4/2
+                                =Self.Height*0.55/2
+
                               Width: =Parent.Width*0.8
                         - Label_TagSelector:
                             Control: Label@2.5.1
@@ -2301,45 +2340,26 @@ Screens:
                               PaddingBottom: =0
                               Size: =Self.Height*0.5
                               Text: ="Tag"
-                              Width: =Parent.Width
-                        - ComboBox_colProjectSelector_ByTag:
-                            Control: Classic/ComboBox@2.4.0
+                              Width: =Container_ViewRightTitle_1.Width
+                        - Combobox_colProjectSelector_ByTag:
+                            Control: ModernCombobox@1.1.3
                             Properties:
-                              BorderColor: =RGBA(245, 245, 245, 1)
-                              ChevronBackground: =RGBA(245, 245, 245, 1)
-                              ChevronDisabledBackground: =RGBA(242, 242, 241, 0)
-                              ChevronDisabledFill: =RGBA(161, 159, 157, 1)
-                              ChevronFill: =RGBA(50, 49, 48, 1)
-                              ChevronHoverBackground: =RGBA(245, 245, 245, 1)
-                              ChevronHoverFill: =RGBA(50, 49, 48, 1)
-                              Color: =RGBA(50, 49, 48, 1)
-                              DefaultSelectedItems: |+
-                                =
-                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                              DisabledColor: =RGBA(161, 159, 157, 1)
-                              DisabledFill: =RGBA(242, 242, 241, 0)
-                              DisplayFields: =["Name"]
-                              Fill: =RGBA(245, 245, 245, 1)
-                              Font: =Font.'Segoe UI'
+                              DefaultSelectedItems: =[]
                               Height: =App.Width*0.15*0.12
-                              HoverBorderColor: =RGBA(16, 110, 190, 1)
-                              HoverColor: =RGBA(50, 49, 48, 1)
-                              HoverFill: =RGBA(245, 245, 245, 1)
                               InputTextPlaceholder: ="All"
+                              IsSearchable: =false
+                              ItemDisplayText: =ThisItem.Name
                               Items: =colTag
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              OnChange: =
+                              PaddingBottom: =0
                               PaddingLeft: =12
-                              PressedBorderColor: =RGBA(16, 110, 190, 1)
-                              PressedColor: =RGBA(255, 255, 255, 1)
-                              PressedFill: =RGBA(0, 120, 212, 1)
-                              SearchFields: =["Name"]
+                              PaddingRight: =5
+                              PaddingTop: =0
                               SelectMultiple: =false
-                              SelectionColor: =RGBA(255, 255, 255, 1)
-                              SelectionFill: =RGBA(0, 120, 212, 1)
                               Size: |+
-                                =Self.Height*0.4
+                                =Self.Height*0.55
+
                               Width: =Parent.Width*0.8
                         - Separator_ViewRight:
                             Control: Rectangle@2.3.0
@@ -2359,7 +2379,7 @@ Screens:
                               LayoutDirection: =LayoutDirection.Horizontal
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              Width: =Parent.Width
+                              Width: =Container_ViewRightTitle_1.Width
                             Children:
                               - Label_ViewRightTitle_3:
                                   Control: Label@2.5.1
@@ -2439,27 +2459,9 @@ Screens:
                               BorderColor: =RGBA(245, 245, 245, 1)
                               Items: =Sort(colSortSetting,RowIndex)
                               LayoutMinWidth: =16
-                              TemplateSize: =Parent.Width*0.25
+                              TemplateSize: =Parent.Width*0.21
                               Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
                             Children:
-                              - Label_SortTypeIndex:
-                                  Control: Label@2.5.1
-                                  Properties:
-                                    BorderColor: =RGBA(0, 0, 0, 1)
-                                    Color: =RGBA(96, 94, 92, 1)
-                                    DisabledColor: =RGBA(161, 159, 157, 1)
-                                    Font: =Font.'Segoe UI'
-                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
-                                    Height: =Parent.Width*0.10
-                                    OnSelect: =Select(Parent)
-                                    PaddingBottom: =0
-                                    PaddingRight: =0
-                                    PaddingTop: =0
-                                    Size: =Self.Height*0.6
-                                    Text: =ThisItem.ValueName
-                                    VerticalAlign: =VerticalAlign.Top
-                                    Width: =Parent.Width*0.7
-                                    X: =Parent.Width*0.30
                               - Separator3:
                                   Control: Rectangle@2.3.0
                                   Properties:
@@ -2468,7 +2470,6 @@ Screens:
                                     Height: =3
                                     OnSelect: =Select(Parent)
                                     Width: =Parent.TemplateWidth
-                                    Y: =Parent.TemplateHeight - Self.Height
                               - Dropdown_SortTypeSelector:
                                   Control: Classic/DropDown@2.3.1
                                   Properties:
@@ -2520,7 +2521,25 @@ Screens:
                                     Size: =Self.Height*0.6
                                     Width: =Parent.Width*0.55
                                     X: =Parent.Width*0.4
-                                    Y: =Parent.Width*0.10+4
+                                    Y: =Label_SortTypeIndex.Height
+                              - Label_SortTypeIndex:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 1)
+                                    Color: =RGBA(96, 94, 92, 1)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                                    Height: =Parent.Width*0.10
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.6
+                                    Text: =ThisItem.ValueName
+                                    VerticalAlign: =VerticalAlign.Top
+                                    Width: =Parent.Width*0.7
+                                    X: =Parent.Width*0.30
                               - Button_MoveUp:
                                   Control: Classic/Icon@2.5.0
                                   Properties:
