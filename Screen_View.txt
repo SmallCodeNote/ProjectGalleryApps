@@ -2105,8 +2105,8 @@ Screens:
                         VerticalAlign: =VerticalAlign.Middle
                         Visible: =ScoreShowRating
                         Width: =Label_ProjectDetail.Height/5*2
-                        X: =206
-                        Y: =191
+                        X: =(Label_ProjectScore1.X + Label_Text1.X) *0.5
+                        Y: =(Label_Text2.Y+Label_Text3.Y)*0.5
             - Container_ViewRight:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
