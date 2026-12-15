@@ -188,3 +188,20 @@ With(
         )
     )
 );
+
+ClearCollect(
+    colEditComment,
+    AddColumns(
+        colProjects,
+        EditComment,
+        Coalesce(
+            LookUp(
+                colVotes,
+                ProjectID = colProjects[@ProjectID] &&
+                VoterNameEmail = UserNameRef,
+                Comment
+            ),
+            ""
+        )
+    )
+)
