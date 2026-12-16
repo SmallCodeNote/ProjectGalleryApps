@@ -59,10 +59,10 @@ Screens:
                         LayoutDirection: =LayoutDirection.Horizontal
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
-                        RadiusBottomLeft: =App.Width*0.006
-                        RadiusBottomRight: =App.Width*0.006
-                        RadiusTopLeft: =App.Width*0.006
-                        RadiusTopRight: =App.Width*0.006
+                        RadiusBottomLeft: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusBottomRight: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusTopLeft: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusTopRight: =Max(8, Round(App.Width * 0.006, 0))
                         Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
                       Children:
                         - Label_ScreenTitle:
@@ -97,14 +97,14 @@ Screens:
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
-                        PaddingBottom: =App.Width*0.006
-                        PaddingLeft: =App.Width*0.006
-                        PaddingRight: =App.Width*0.006
-                        PaddingTop: =App.Width*0.006
-                        RadiusBottomLeft: =App.Width*0.006
-                        RadiusBottomRight: =App.Width*0.006
-                        RadiusTopLeft: =App.Width*0.006
-                        RadiusTopRight: =App.Width*0.006
+                        PaddingBottom: =Max(8, Round(App.Width * 0.006, 0))
+                        PaddingLeft: =Max(8, Round(App.Width * 0.006, 0))
+                        PaddingRight: =Max(8, Round(App.Width * 0.006, 0))
+                        PaddingTop: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusBottomLeft: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusBottomRight: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusTopLeft: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusTopRight: =Max(8, Round(App.Width * 0.006, 0))
                         Width: =Parent.Width-Parent.PaddingLeft-Parent.PaddingRight
                       Children:
                         - Container_ViewRightTitle_3:
@@ -641,7 +641,7 @@ Screens:
                         Fill: =RGBA(255, 255, 255, 1)
                         Height: =8
                         OnSelect: =Select(Parent)
-                        Width: =Parent.Width
+                        Width: =Parent.Width * Gallery_View_WrapRate
                         X: =0.00
                         Y: =Parent.TemplateHeight - Self.Height
                   - Rectangle_GalleryView_ViewLight:
@@ -652,7 +652,7 @@ Screens:
                         Height: =Label_ProjectTitle.Height+Label_ProjectCategory.Height
                         OnSelect: =Select(Parent)
                         Visible: =ThisItem.IsSelected
-                        Width: =1
+                        Width: =Max(8, Round(App.Width * 0.006, 0))
                         X: =0.00
                   - Button_SendComment:
                       Control: ModernButton@1.0.0
@@ -674,7 +674,7 @@ Screens:
                               ButtonAppearance.Primary,
                               ButtonAppearance.Transparent
                           )
-                        Height: =Container_ViewTop.Width*0.074
+                        Height: =Container_ViewTop.Width*0.15
                         Icon: ="Send"
                         OnSelect: |+
                           =With(
@@ -699,7 +699,7 @@ Screens:
                               )
                           );
                           Select( Button_totalScoreUpdate);
-                        Size: =Self.Height*0.5
+                        Size: =Self.Height*0.3
                         Text: =
                         Width: =Container_ViewTop.Width*0.1
                         X: =TextInput_Comment.X+TextInput_Comment.Width
@@ -716,6 +716,7 @@ Screens:
                               EditComment
                           )
                         Height: =Container_ViewTop.Width*0.15
+                        HintText: ="Enter your comment here."
                         Mode: =TextMode.MultiLine
                         OnChange: |-
                           =Patch(
@@ -1834,13 +1835,13 @@ Screens:
                         BorderColor: =RGBA(214, 221, 224, 1)
                         BorderThickness: =1
                         Height: =Self.Width*0.4 - Self.RadiusTopLeft*2
-                        RadiusBottomLeft: =App.Width*0.006
-                        RadiusBottomRight: =App.Width*0.006
-                        RadiusTopLeft: =App.Width*0.006
-                        RadiusTopRight: =App.Width*0.006
+                        RadiusBottomLeft: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusBottomRight: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusTopLeft: =Max(8, Round(App.Width * 0.006, 0))
+                        RadiusTopRight: =Max(8, Round(App.Width * 0.006, 0))
                         Width: =Parent.Width * Gallery_View_WrapRate - Self.RadiusTopLeft*2
-                        X: =App.Width*0.006
-                        Y: =App.Width*0.006*0.5
+                        X: =Max(8, Round(App.Width * 0.006, 0))
+                        Y: =Max(8, Round(App.Width * 0.006, 0))*0.5
                       Children:
                         - Label_ProjectSummary:
                             Control: Label@2.5.1
