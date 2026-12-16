@@ -539,40 +539,6 @@ Screens:
                         X: =40
                         Y: =40
                       Children:
-                        - Button_ViewScoreMode:
-                            Control: Classic/Button@2.2.0
-                            Properties:
-                              BorderColor: =RGBA(0, 0, 0, 0)
-                              BorderStyle: =BorderStyle.None
-                              Color: =RGBA(255, 255, 255, 1)
-                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                              DisabledColor: =RGBA(161, 159, 157, 1)
-                              DisabledFill: =RGBA(242, 242, 241, 0)
-                              Fill: =RGBA(204, 218, 228, 1)
-                              Font: =Font.'Segoe UI'
-                              Height: =Parent.Height
-                              HoverBorderColor: =RGBA(0, 0, 0, 0)
-                              HoverColor: =RGBA(255, 255, 255, 1)
-                              HoverFill: =RGBA(16, 110, 190, 1)
-                              OnSelect: =Set(tableScoreShowRating,!tableScoreShowRating);
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              PressedBorderColor: =RGBA(0, 69, 120, 1)
-                              PressedColor: =RGBA(255, 255, 255, 1)
-                              PressedFill: =RGBA(16, 110, 190, 1)
-                              RadiusBottomLeft: =0
-                              RadiusBottomRight: =0
-                              RadiusTopLeft: =0
-                              RadiusTopRight: =0
-                              Size: |
-                                =Self.Height*0.5
-                              Text: |-
-                                =If(tableScoreShowRating,"🔢","⭐")
-                              Width: =Parent.Height
-                              X: |
-                                =Button_ViewScoreMode.Width+8
                         - Button_ViewScoreMode_1:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -688,6 +654,278 @@ Screens:
                         Visible: =ThisItem.IsSelected
                         Width: =1
                         X: =0.00
+                  - Button_SendComment:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Appearance: |-
+                          =If(
+                              Trim(
+                                  Coalesce(
+                                      LookUp(colVotes,
+                                          VoterNameEmail = UserNameRef &&
+                                          ProjectID = ThisItem.ProjectID,
+                                          Comment
+                                      ),
+                                      ""
+                                  )
+                              )
+                              <>
+                              TextInput_Comment.Text,
+                              ButtonAppearance.Primary,
+                              ButtonAppearance.Transparent
+                          )
+                        Height: =Container_ViewTop.Width*0.074
+                        Icon: ="Send"
+                        OnSelect: |+
+                          =With(
+                              {
+                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
+                              },
+                              Patch(
+                                  colVotes,
+                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                  {
+                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
+                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
+                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
+                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
+                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
+                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
+                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
+                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
+                                      Comment: If(IsBlank(_existingRecord), "", LookUp( colEditComment, ProjectID = ThisItem.ProjectID, EditComment)),
+                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                  }
+                              )
+                          );
+                          Select( Button_totalScoreUpdate);
+                        Size: =Self.Height*0.5
+                        Text: =
+                        Width: =Container_ViewTop.Width*0.1
+                        X: =TextInput_Comment.X+TextInput_Comment.Width
+                        Y: =TextInput_Comment.Y
+                  - TextInput_Comment:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =RGBA(180, 214, 250, 1)
+                        BorderThickness: =1
+                        Default: |-
+                          =LookUp(
+                              colEditComment,
+                              ProjectID = ThisItem.ProjectID,
+                              EditComment
+                          )
+                        Height: =Container_ViewTop.Width*0.15
+                        Mode: =TextMode.MultiLine
+                        OnChange: |-
+                          =Patch(
+                              colEditComment,
+                              LookUp(
+                                  colEditComment,
+                                  ProjectID = ThisItem.ProjectID
+                              ),
+                              {
+                                  EditComment: Self.Text
+                              }
+                          )
+                        PaddingBottom: =0
+                        PaddingLeft: =5
+                        PaddingTop: =0
+                        Size: =Self.Height*0.3
+                        Width: =Container_ViewTop.Width*0.9
+                        X: =Container_ViewTop.X
+                        Y: =Container_CommentInput.Y + Container_CommentInput.Height + Container_ViewTop.RadiusTopLeft
+                  - Container_CommentInput:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: |+
+                          =Container_ViewTop.Width*0.05
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =Container_ViewTop.RadiusTopLeft
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        Width: =Container_ViewTop.Width
+                        X: =Container_ViewTop.X
+                        Y: =Rectangle_ViewScaleLeft.Y + Rectangle_ViewScaleLeft.Height+Container_ViewTop.RadiusTopLeft
+                      Children:
+                        - Button_CommentInput_1:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Align: =Align.Center
+                              Color: =RGBA(0, 0, 0, 1)
+                              Height: =Container_CommentInput.Height
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =Patch(
+                                    colEditComment,
+                                    LookUp(
+                                        colEditComment,
+                                        ProjectID = ThisItem.ProjectID
+                                    ),
+                                    {
+                                        EditComment:
+                                            LookUp(
+                                                colEditComment,
+                                                ProjectID = ThisItem.ProjectID,
+                                                EditComment
+                                            )
+                                            & Self.Text
+                                    }
+                                );
+
+                                Reset(TextInput_Comment)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =Self.Height*0.7
+                              Text: |-
+                                ="👍"
+                              Width: =Self.Height
+                        - Button_CommentInput_2:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Align: =Align.Center
+                              Color: =RGBA(0, 0, 0, 1)
+                              Height: =Container_CommentInput.Height
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =Patch(
+                                    colEditComment,
+                                    LookUp(
+                                        colEditComment,
+                                        ProjectID = ThisItem.ProjectID
+                                    ),
+                                    {
+                                        EditComment:
+                                            LookUp(
+                                                colEditComment,
+                                                ProjectID = ThisItem.ProjectID,
+                                                EditComment
+                                            )
+                                            & Self.Text
+                                    }
+                                );
+
+                                Reset(TextInput_Comment)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =Self.Height*0.7
+                              Text: |-
+                                ="😊"
+                              Width: =Self.Height
+                        - Button_CommentInput_3:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Align: =Align.Center
+                              Color: =RGBA(0, 0, 0, 1)
+                              Height: =Container_CommentInput.Height
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =Patch(
+                                    colEditComment,
+                                    LookUp(
+                                        colEditComment,
+                                        ProjectID = ThisItem.ProjectID
+                                    ),
+                                    {
+                                        EditComment:
+                                            LookUp(
+                                                colEditComment,
+                                                ProjectID = ThisItem.ProjectID,
+                                                EditComment
+                                            )
+                                            & Self.Text
+                                    }
+                                );
+
+                                Reset(TextInput_Comment)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =Self.Height*0.7
+                              Text: ="♥️"
+                              Width: =Self.Height
+                        - Button_CommentInput_4:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Align: =Align.Center
+                              Color: =RGBA(0, 0, 0, 1)
+                              Height: =Container_CommentInput.Height
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =Patch(
+                                    colEditComment,
+                                    LookUp(
+                                        colEditComment,
+                                        ProjectID = ThisItem.ProjectID
+                                    ),
+                                    {
+                                        EditComment:
+                                            LookUp(
+                                                colEditComment,
+                                                ProjectID = ThisItem.ProjectID,
+                                                EditComment
+                                            )
+                                            & Self.Text
+                                    }
+                                );
+
+                                Reset(TextInput_Comment)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =Self.Height*0.7
+                              Text: |-
+                                ="😲"
+                              Width: =Self.Height
+                        - Button_CommentInput_5:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Align: =Align.Center
+                              Color: =RGBA(0, 0, 0, 1)
+                              Height: =Container_CommentInput.Height
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =Patch(
+                                    colEditComment,
+                                    LookUp(
+                                        colEditComment,
+                                        ProjectID = ThisItem.ProjectID
+                                    ),
+                                    {
+                                        EditComment:
+                                            LookUp(
+                                                colEditComment,
+                                                ProjectID = ThisItem.ProjectID,
+                                                EditComment
+                                            )
+                                            & Self.Text
+                                    }
+                                );
+
+                                Reset(TextInput_Comment)
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =Self.Height*0.7
+                              Text: |-
+                                ="👏"
+                              Width: =Self.Height
                   - Label_ProjectDetail:
                       Control: Label@2.5.1
                       Properties:
@@ -1545,7 +1783,7 @@ Screens:
                         OnSelect: =Select(Parent)
                         PressedFill: =RGBA(0, 120, 212, 1)
                         Width: =Container_ViewTop.Width*0.025
-                        X: =Container_ViewTop.X
+                        X: =Container_ViewTop.RadiusTopLeft
                         Y: =Container_ViewTop.Y + Container_ViewTop.Height+Container_ViewTop.RadiusTopLeft
                   - Button_CopyScore:
                       Control: ModernButton@1.0.0
@@ -1601,8 +1839,8 @@ Screens:
                         RadiusTopLeft: =App.Width*0.006
                         RadiusTopRight: =App.Width*0.006
                         Width: =Parent.Width * Gallery_View_WrapRate - Self.RadiusTopLeft*2
-                        X: =Self.RadiusTopLeft
-                        Y: =Self.RadiusTopLeft/2
+                        X: =App.Width*0.006
+                        Y: =App.Width*0.006*0.5
                       Children:
                         - Label_ProjectSummary:
                             Control: Label@2.5.1
@@ -1797,278 +2035,6 @@ Screens:
                               Width: =Parent.Width*Rate1
                               X: =Parent.Width- Self.Width-Self.RadiusBottomRight
                               Y: =Parent.Height - Self.Height - Self.RadiusBottomRight
-                  - Container_CommentInput:
-                      Control: GroupContainer@1.5.0
-                      Variant: AutoLayout
-                      Properties:
-                        Height: |+
-                          =Container_ViewTop.Width*0.05
-                        LayoutAlignItems: =LayoutAlignItems.Center
-                        LayoutDirection: =LayoutDirection.Horizontal
-                        LayoutGap: =Container_ViewTop.RadiusTopLeft
-                        PaddingBottom: =8
-                        PaddingLeft: =8
-                        PaddingRight: =8
-                        PaddingTop: =8
-                        Width: =Container_ViewTop.Width
-                        X: =Container_ViewTop.X
-                        Y: =Rectangle_ViewScaleLeft.Y + Rectangle_ViewScaleLeft.Height+Container_ViewTop.RadiusTopLeft
-                      Children:
-                        - Button_CommentInput_1:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: |-
-                                ="👍"
-                              Width: =Self.Height
-                        - Button_CommentInput_2:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: |-
-                                ="😊"
-                              Width: =Self.Height
-                        - Button_CommentInput_3:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: ="♥️"
-                              Width: =Self.Height
-                        - Button_CommentInput_4:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: |-
-                                ="😲"
-                              Width: =Self.Height
-                        - Button_CommentInput_5:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: |-
-                                ="👏"
-                              Width: =Self.Height
-                  - Button_SendComment:
-                      Control: ModernButton@1.0.0
-                      Properties:
-                        Appearance: |-
-                          =If(
-                              Trim(
-                                  Coalesce(
-                                      LookUp(colVotes,
-                                          VoterNameEmail = UserNameRef &&
-                                          ProjectID = ThisItem.ProjectID,
-                                          Comment
-                                      ),
-                                      ""
-                                  )
-                              )
-                              <>
-                              TextInput_Comment.Text,
-                              ButtonAppearance.Primary,
-                              ButtonAppearance.Transparent
-                          )
-                        Height: =Container_ViewTop.Width*0.074
-                        Icon: ="Send"
-                        OnSelect: |+
-                          =With(
-                              {
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "", LookUp( colEditComment, ProjectID = ThisItem.ProjectID, EditComment)),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          );
-                          Select( Button_totalScoreUpdate);
-                        Size: =Self.Height*0.5
-                        Text: =
-                        Width: =Container_ViewTop.Width*0.1
-                        X: =TextInput_Comment.X+TextInput_Comment.Width
-                        Y: =TextInput_Comment.Y
-                  - TextInput_Comment:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        BorderColor: =RGBA(180, 214, 250, 1)
-                        BorderThickness: =1
-                        Default: |-
-                          =LookUp(
-                              colEditComment,
-                              ProjectID = ThisItem.ProjectID,
-                              EditComment
-                          )
-                        Height: =Container_ViewTop.Width*0.15
-                        Mode: =TextMode.MultiLine
-                        OnChange: |-
-                          =Patch(
-                              colEditComment,
-                              LookUp(
-                                  colEditComment,
-                                  ProjectID = ThisItem.ProjectID
-                              ),
-                              {
-                                  EditComment: Self.Text
-                              }
-                          )
-                        PaddingBottom: =0
-                        PaddingLeft: =5
-                        PaddingTop: =0
-                        Size: =Self.Height*0.3
-                        Width: =Container_ViewTop.Width*0.9
-                        X: =Container_ViewTop.X
-                        Y: =Container_CommentInput.Y + Container_CommentInput.Height + Container_ViewTop.RadiusTopLeft
             - Container_ViewRight:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -2265,11 +2231,7 @@ Screens:
                               Items: =colClass
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
-                              OnChange: |-
-                                =Set(
-                                    varSelectedClass,
-                                    Self.Selected.Name
-                                )
+                              OnChange: =UpdateContext({varSelectedClass:Self.Selected.Name})
                               PaddingBottom: =0
                               PaddingLeft: =12
                               PaddingRight: =5
@@ -2313,10 +2275,7 @@ Screens:
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               OnChange: |-
-                                =Set(
-                                    varSelectedCategory,
-                                    Self.Selected.Name
-                                )
+                                =UpdateContext({varSelectedCategory: Self.Selected.Name})
                               PaddingBottom: =0
                               PaddingLeft: =12
                               PaddingRight: =5
