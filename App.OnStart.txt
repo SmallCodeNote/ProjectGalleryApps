@@ -1,9 +1,8 @@
 Set(UserNameRef,"User1@example.com");
 
-
 Set(heightScaleFactor,9/16);
 Set(Gallery_View_WrapCount , 2.0);
-Set(Gallery_View_WrapRate , 1.0/2.0 );
+Set(Gallery_View_WrapRate , 0.5 );
 
 Set(tableScoreShowRating,true);
 Set(ScoreShowRating,true);
@@ -123,6 +122,15 @@ ClearCollect(
             Score3: RandBetween(1, 5),
             Score4: RandBetween(1, 5),
             Score5: RandBetween(1, 5),
+            Reaction1: RandBetween(0, 1) = 1,
+            Reaction2: RandBetween(0, 1) = 1,
+            Reaction3: RandBetween(0, 1) = 1,
+            Reaction4: RandBetween(0, 1) = 1,
+            Reaction5: RandBetween(0, 1) = 1,
+            Reaction6: RandBetween(0, 1) = 1,
+            Reaction7: RandBetween(0, 1) = 1,
+            Reaction8: RandBetween(0, 1) = 1,
+            Reaction9: RandBetween(0, 1) = 1,
             Comment: "This is a sample comment for vote number " & Value,
             VoteDate: DateAdd(Now(), -RandBetween(0, 3600 * 24 * 7), TimeUnit.Minutes)
         }
