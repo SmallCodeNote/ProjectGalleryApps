@@ -634,6 +634,295 @@ Screens:
                   X: =394.26
                   Y: =40
                 Children:
+                  - Container_Comment:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        Height: =Container_ViewTop.Width*0.2
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        Width: =Container_ViewTop.Width
+                        Y: =Parent.TemplateHeight-Self.Height-Separator_GalleryView.Height
+                      Children:
+                        - Container_CommentSendBox:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Width: =Container_ViewTop.Width
+                            Children:
+                              - TextInput_Comment:
+                                  Control: Classic/TextInput@2.3.2
+                                  Properties:
+                                    BorderColor: =RGBA(180, 214, 250, 1)
+                                    BorderThickness: =1
+                                    Default: |-
+                                      =LookUp(
+                                          colEditComment,
+                                          ProjectID = ThisItem.ProjectID,
+                                          EditComment
+                                      )
+                                    Height: =Container_ViewTop.Width*0.15
+                                    HintText: ="Enter your comment here."
+                                    Mode: =TextMode.MultiLine
+                                    OnChange: |-
+                                      =Patch(
+                                          colEditComment,
+                                          LookUp(
+                                              colEditComment,
+                                              ProjectID = ThisItem.ProjectID
+                                          ),
+                                          {
+                                              EditComment: Self.Text
+                                          }
+                                      )
+                                    PaddingBottom: =0
+                                    PaddingLeft: =5
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.3
+                                    Width: |+
+                                      =Container_ViewTop.Width*0.9
+                                    X: =Container_ViewTop.X
+                                    Y: =Container_CommentInput.Y + Container_CommentInput.Height + Container_ViewTop.RadiusTopLeft
+                              - Button_SendComment:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    Appearance: |-
+                                      =If(
+                                          Trim(
+                                              Coalesce(
+                                                  LookUp(colVotes,
+                                                      VoterNameEmail = UserNameRef &&
+                                                      ProjectID = ThisItem.ProjectID,
+                                                      Comment
+                                                  ),
+                                                  ""
+                                              )
+                                          )
+                                          <>
+                                          TextInput_Comment.Text,
+                                          ButtonAppearance.Primary,
+                                          ButtonAppearance.Transparent
+                                      )
+                                    Height: =Container_ViewTop.Width*0.15
+                                    Icon: ="Send"
+                                    OnSelect: |
+                                      =With(
+                                          {
+                                              _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
+                                          },
+                                          Patch(
+                                              colVotes,
+                                              If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                              {
+                                                  VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
+                                                  VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
+                                                  ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
+                                                  Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
+                                                  Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
+                                                  Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
+                                                  Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
+                                                  Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
+                                                  Comment: If(IsBlank(_existingRecord), "", LookUp( colEditComment, ProjectID = ThisItem.ProjectID, EditComment)),
+                                                  VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                              }
+                                          )
+                                      );
+                                      Select( Button_totalScoreUpdate);
+                                    Size: =Self.Height*0.3
+                                    Text: =
+                                    Width: =Container_ViewTop.Width*0.1
+                                    X: =TextInput_Comment.X+TextInput_Comment.Width
+                                    Y: =TextInput_Comment.Y
+                        - Container_CommentInput:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              FillPortions: =0
+                              Height: |
+                                =Container_ViewTop.Width*0.05
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =Container_ViewTop.RadiusTopLeft
+                              Width: =Container_ViewTop.Width
+                            Children:
+                              - Button_CommentInput_1:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    Color: =RGBA(0, 0, 0, 1)
+                                    Height: =Container_CommentInput.Height
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: |-
+                                      =Patch(
+                                          colEditComment,
+                                          LookUp(
+                                              colEditComment,
+                                              ProjectID = ThisItem.ProjectID
+                                          ),
+                                          {
+                                              EditComment:
+                                                  LookUp(
+                                                      colEditComment,
+                                                      ProjectID = ThisItem.ProjectID,
+                                                      EditComment
+                                                  )
+                                                  & Self.Text
+                                          }
+                                      );
+
+                                      Reset(TextInput_Comment)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.7
+                                    Text: |-
+                                      ="👍"
+                                    Width: =Self.Height
+                              - Button_CommentInput_2:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    Color: =RGBA(0, 0, 0, 1)
+                                    Height: =Container_CommentInput.Height
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: |-
+                                      =Patch(
+                                          colEditComment,
+                                          LookUp(
+                                              colEditComment,
+                                              ProjectID = ThisItem.ProjectID
+                                          ),
+                                          {
+                                              EditComment:
+                                                  LookUp(
+                                                      colEditComment,
+                                                      ProjectID = ThisItem.ProjectID,
+                                                      EditComment
+                                                  )
+                                                  & Self.Text
+                                          }
+                                      );
+
+                                      Reset(TextInput_Comment)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.7
+                                    Text: |-
+                                      ="😊"
+                                    Width: =Self.Height
+                              - Button_CommentInput_3:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    Color: =RGBA(0, 0, 0, 1)
+                                    Height: =Container_CommentInput.Height
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: |-
+                                      =Patch(
+                                          colEditComment,
+                                          LookUp(
+                                              colEditComment,
+                                              ProjectID = ThisItem.ProjectID
+                                          ),
+                                          {
+                                              EditComment:
+                                                  LookUp(
+                                                      colEditComment,
+                                                      ProjectID = ThisItem.ProjectID,
+                                                      EditComment
+                                                  )
+                                                  & Self.Text
+                                          }
+                                      );
+
+                                      Reset(TextInput_Comment)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.7
+                                    Text: ="♥️"
+                                    Width: =Self.Height
+                              - Button_CommentInput_4:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    Color: =RGBA(0, 0, 0, 1)
+                                    Height: =Container_CommentInput.Height
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: |-
+                                      =Patch(
+                                          colEditComment,
+                                          LookUp(
+                                              colEditComment,
+                                              ProjectID = ThisItem.ProjectID
+                                          ),
+                                          {
+                                              EditComment:
+                                                  LookUp(
+                                                      colEditComment,
+                                                      ProjectID = ThisItem.ProjectID,
+                                                      EditComment
+                                                  )
+                                                  & Self.Text
+                                          }
+                                      );
+
+                                      Reset(TextInput_Comment)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.7
+                                    Text: |-
+                                      ="😲"
+                                    Width: =Self.Height
+                              - Button_CommentInput_5:
+                                  Control: ModernButton@1.0.0
+                                  Properties:
+                                    Align: =Align.Center
+                                    Color: =RGBA(0, 0, 0, 1)
+                                    Height: =Container_CommentInput.Height
+                                    LayoutMinHeight: =16
+                                    LayoutMinWidth: =16
+                                    OnSelect: |-
+                                      =Patch(
+                                          colEditComment,
+                                          LookUp(
+                                              colEditComment,
+                                              ProjectID = ThisItem.ProjectID
+                                          ),
+                                          {
+                                              EditComment:
+                                                  LookUp(
+                                                      colEditComment,
+                                                      ProjectID = ThisItem.ProjectID,
+                                                      EditComment
+                                                  )
+                                                  & Self.Text
+                                          }
+                                      );
+
+                                      Reset(TextInput_Comment)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.7
+                                    Text: |-
+                                      ="👏"
+                                    Width: =Self.Height
                   - Separator_GalleryView:
                       Control: Rectangle@2.3.0
                       Properties:
@@ -654,1180 +943,6 @@ Screens:
                         Visible: =ThisItem.IsSelected
                         Width: =Max(8, Round(App.Width * 0.006, 0))
                         X: =0.00
-                  - Button_SendComment:
-                      Control: ModernButton@1.0.0
-                      Properties:
-                        Appearance: |-
-                          =If(
-                              Trim(
-                                  Coalesce(
-                                      LookUp(colVotes,
-                                          VoterNameEmail = UserNameRef &&
-                                          ProjectID = ThisItem.ProjectID,
-                                          Comment
-                                      ),
-                                      ""
-                                  )
-                              )
-                              <>
-                              TextInput_Comment.Text,
-                              ButtonAppearance.Primary,
-                              ButtonAppearance.Transparent
-                          )
-                        Height: =Container_ViewTop.Width*0.15
-                        Icon: ="Send"
-                        OnSelect: |+
-                          =With(
-                              {
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "", LookUp( colEditComment, ProjectID = ThisItem.ProjectID, EditComment)),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          );
-                          Select( Button_totalScoreUpdate);
-                        Size: =Self.Height*0.3
-                        Text: =
-                        Width: =Container_ViewTop.Width*0.1
-                        X: =TextInput_Comment.X+TextInput_Comment.Width
-                        Y: =TextInput_Comment.Y
-                  - TextInput_Comment:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        BorderColor: =RGBA(180, 214, 250, 1)
-                        BorderThickness: =1
-                        Default: |-
-                          =LookUp(
-                              colEditComment,
-                              ProjectID = ThisItem.ProjectID,
-                              EditComment
-                          )
-                        Height: =Container_ViewTop.Width*0.15
-                        HintText: ="Enter your comment here."
-                        Mode: =TextMode.MultiLine
-                        OnChange: |-
-                          =Patch(
-                              colEditComment,
-                              LookUp(
-                                  colEditComment,
-                                  ProjectID = ThisItem.ProjectID
-                              ),
-                              {
-                                  EditComment: Self.Text
-                              }
-                          )
-                        PaddingBottom: =0
-                        PaddingLeft: =5
-                        PaddingTop: =0
-                        Size: =Self.Height*0.3
-                        Width: =Container_ViewTop.Width*0.9
-                        X: =Container_ViewTop.X
-                        Y: =Container_CommentInput.Y + Container_CommentInput.Height + Container_ViewTop.RadiusTopLeft
-                  - Container_CommentInput:
-                      Control: GroupContainer@1.5.0
-                      Variant: AutoLayout
-                      Properties:
-                        Height: |+
-                          =Container_ViewTop.Width*0.05
-                        LayoutAlignItems: =LayoutAlignItems.Center
-                        LayoutDirection: =LayoutDirection.Horizontal
-                        LayoutGap: =Container_ViewTop.RadiusTopLeft
-                        PaddingBottom: =8
-                        PaddingLeft: =8
-                        PaddingRight: =8
-                        PaddingTop: =8
-                        Width: =Container_ViewTop.Width
-                        X: =Container_ViewTop.X
-                        Y: =Rectangle_ViewScaleLeft.Y + Rectangle_ViewScaleLeft.Height+Container_ViewTop.RadiusTopLeft
-                      Children:
-                        - Button_CommentInput_1:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: |-
-                                ="👍"
-                              Width: =Self.Height
-                        - Button_CommentInput_2:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: |-
-                                ="😊"
-                              Width: =Self.Height
-                        - Button_CommentInput_3:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: ="♥️"
-                              Width: =Self.Height
-                        - Button_CommentInput_4:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: |-
-                                ="😲"
-                              Width: =Self.Height
-                        - Button_CommentInput_5:
-                            Control: ModernButton@1.0.0
-                            Properties:
-                              Align: =Align.Center
-                              Color: =RGBA(0, 0, 0, 1)
-                              Height: =Container_CommentInput.Height
-                              LayoutMinHeight: =16
-                              LayoutMinWidth: =16
-                              OnSelect: |-
-                                =Patch(
-                                    colEditComment,
-                                    LookUp(
-                                        colEditComment,
-                                        ProjectID = ThisItem.ProjectID
-                                    ),
-                                    {
-                                        EditComment:
-                                            LookUp(
-                                                colEditComment,
-                                                ProjectID = ThisItem.ProjectID,
-                                                EditComment
-                                            )
-                                            & Self.Text
-                                    }
-                                );
-
-                                Reset(TextInput_Comment)
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              PaddingRight: =0
-                              PaddingTop: =0
-                              Size: =Self.Height*0.7
-                              Text: |-
-                                ="👏"
-                              Width: =Self.Height
-                  - Label_ProjectDetail:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(204, 218, 228, 1)
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height
-                        OnSelect: =Select(Parent)
-                        PaddingLeft: =12
-                        Size: =Self.Height * 0.6 / 8
-                        Text: =ThisItem.Detail
-                        VerticalAlign: =VerticalAlign.Top
-                        Visible: =!ScoreShowRating
-                        Width: =Container_ViewTop.Width*(Gallery_View_WrapRate+0.05)
-                        X: =Rectangle_ViewScaleLeft.X+Rectangle_ViewScaleLeft.Width
-                        Y: =Rectangle_ViewScaleLeft.Y
-                  - Rating_MyScore_5:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score5),0)
-                        FocusedBorderThickness: =4
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |+
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score5: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          );
-                          Select( Button_totalScoreUpdate);
-
-
-                        OnSelect: =Select(Parent)
-                        RatingFill: =Rating_MyScore_1.RatingFill
-                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 5).TextLabel)>0
-                        Width: =Rating_MyScore_1.Width
-                        X: =Rating_MyScore_1.X
-                        Y: =Label_Text5.Y
-                  - Rating_MyScore_4:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score4),0)
-                        FocusedBorderThickness: =4
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |+
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score4: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          );
-                          Select( Button_totalScoreUpdate);
-
-
-                        OnSelect: =Select(Parent)
-                        RatingFill: =Rating_MyScore_1.RatingFill
-                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 4).TextLabel)>0
-                        Width: =Rating_MyScore_1.Width
-                        X: =Rating_MyScore_1.X
-                        Y: =Label_Text4.Y
-                  - Rating_MyScore_3:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score3),0)
-                        FocusedBorderThickness: =4
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |+
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score3: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          );
-                          Select( Button_totalScoreUpdate);
-
-
-                        OnSelect: =Select(Parent)
-                        RatingFill: =Rating_MyScore_1.RatingFill
-                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 3).TextLabel)>0
-                        Width: =Rating_MyScore_1.Width
-                        X: =Rating_MyScore_1.X
-                        Y: =Label_Text3.Y
-                  - Rating_MyScore_2:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score2),0)
-                        FocusedBorderThickness: =4
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |+
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score2: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          );
-                          Select( Button_totalScoreUpdate);
-
-                        OnSelect: =Select(Parent)
-                        RatingFill: =Rating_MyScore_1.RatingFill
-                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 2).TextLabel)>0
-                        Width: =Rating_MyScore_1.Width
-                        X: =Rating_MyScore_1.X
-                        Y: =Label_Text2.Y
-                  - Rating_MyScore_1:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =Coalesce(Text( LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Score1),0)
-                        FocusedBorderThickness: =4
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score1: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          );
-                          Select( Button_totalScoreUpdate);
-                        OnSelect: =Select(Parent)
-                        RatingFill: =If(IsBlank(LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef)),RGBA(255, 0, 0, 1), RGBA(16, 110, 190, 1))
-                        Visible: =tableScoreShowRating && Len(LookUp(colLabelText,ID= 1).TextLabel)>0
-                        Width: =Parent.Width*Gallery_View_WrapRate*0.15
-                        X: =Label_Text1.X + Label_Text1.Width
-                        Y: =Rectangle_ViewScaleLeft.Y
-                  - Label_Text5:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID=5).TextLabel
-                        Visible: =Len(LookUp(colLabelText,ID=5).TextLabel)>0
-                        Width: =Label_Text1.Width
-                        X: =Label_Text1.X
-                        Y: =Rectangle_ViewScaleLeft.Y+Self.Height*4
-                  - Label_Text4:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID=4).TextLabel
-                        Visible: =Len(LookUp(colLabelText,ID=4).TextLabel)>0
-                        Width: =Label_Text1.Width
-                        X: =Label_Text1.X
-                        Y: =Rectangle_ViewScaleLeft.Y+Self.Height*3
-                  - Label_Text3:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID=3).TextLabel
-                        Visible: =Len(LookUp(colLabelText,ID=3).TextLabel)>0
-                        Width: =Label_Text1.Width
-                        X: =Label_Text1.X
-                        Y: =Rectangle_ViewScaleLeft.Y+Self.Height*2
-                  - Label_Text2:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID=2).TextLabel
-                        Visible: =Len(LookUp(colLabelText,ID=2).TextLabel)>0
-                        Width: =Label_Text1.Width
-                        X: =Label_Text1.X
-                        Y: =Rectangle_ViewScaleLeft.Y+Self.Height
-                  - Label_Text1:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID=1).TextLabel
-                        Visible: =Len(LookUp(colLabelText,ID= 1).TextLabel)>0
-                        Width: =Parent.Width*Gallery_View_WrapRate*0.15
-                        X: =Label_ProjectTotalSum1.X + Label_ProjectTotalSum1.Width
-                        Y: =Rectangle_ViewScaleLeft.Y
-                  - Label_ProjectTotalSum5:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(16, 110, 190, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.TotalSum5
-                        Width: =Label_ProjectTotalSum1.Width
-                        X: =Label_ProjectTotalSum1.X
-                        Y: =Label_Text5.Y
-                  - Label_ProjectTotalSum4:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(16, 110, 190, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.TotalSum4
-                        Width: =Label_ProjectTotalSum1.Width
-                        X: =Label_ProjectTotalSum1.X
-                        Y: |
-                          =Label_Text4.Y
-                  - Label_ProjectTotalSum3:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(16, 110, 190, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.TotalSum3
-                        Width: =Label_ProjectTotalSum1.Width
-                        X: =Label_ProjectTotalSum1.X
-                        Y: =Label_Text3.Y
-                  - Label_ProjectTotalSum2:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(16, 110, 190, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.TotalSum2
-                        Width: =Label_ProjectTotalSum1.Width
-                        X: =Label_ProjectTotalSum1.X
-                        Y: =Label_Text2.Y
-                  - Label_ProjectTotalSum1:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(16, 110, 190, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: |
-                          =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.TotalSum1
-                        Width: =Parent.Width*Gallery_View_WrapRate*0.08
-                        X: =Container_ViewTop.Width*(Gallery_View_WrapRate+0.1)
-                        Y: =Rectangle_ViewScaleLeft.Y
-                  - Label_ProjectScore5:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(54, 176, 75, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.Score5
-                        Visible: =ScoreShowRating
-                        Width: =Label_ProjectScore1.Width
-                        X: =Label_ProjectScore1.X
-                        Y: =Label_Text5.Y
-                  - Label_ProjectScore4:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(54, 176, 75, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.Score4
-                        Visible: =ScoreShowRating
-                        Width: =Label_ProjectScore1.Width
-                        X: =Label_ProjectScore1.X
-                        Y: |
-                          =Label_Text4.Y
-                  - Label_ProjectScore3:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(54, 176, 75, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.Score3
-                        Visible: =ScoreShowRating
-                        Width: =Label_ProjectScore1.Width
-                        X: =Label_ProjectScore1.X
-                        Y: =Label_Text3.Y
-                  - Label_ProjectScore2:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(54, 176, 75, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.Score2
-                        Visible: =ScoreShowRating
-                        Width: =Label_ProjectScore1.Width
-                        X: =Label_ProjectScore1.X
-                        Y: =Label_Text2.Y
-                  - Label_ProjectScore1:
-                      Control: Label@2.5.1
-                      Properties:
-                        Align: =Align.Center
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(54, 176, 75, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Bold
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =ThisItem.Score1
-                        Visible: =ScoreShowRating
-                        Width: =Parent.Width*Gallery_View_WrapRate*0.05
-                        X: =Rating_Score_1.X + Rating_Score_1.Width
-                        Y: =Rectangle_ViewScaleLeft.Y
-                  - Rating_Score_5:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =ThisItem.Score5
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score5: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          )
-                        OnSelect: =Select(Parent)
-                        RatingFill: =RGBA(54, 176, 75, 1)
-                        Visible: =ScoreShowRating
-                        Width: =Rating_Score_1.Width
-                        X: =Rating_Score_1.X
-                        Y: =Label_Text5.Y
-                  - Rating_Score_4:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =ThisItem.Score4
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score4: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          )
-                        OnSelect: =Select(Parent)
-                        RatingFill: =RGBA(54, 176, 75, 1)
-                        Visible: =ScoreShowRating
-                        Width: =Rating_Score_1.Width
-                        X: =Rating_Score_1.X
-                        Y: =Label_Text4.Y
-                  - Rating_Score_3:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =ThisItem.Score3
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score3: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          )
-                        OnSelect: =Select(Parent)
-                        RatingFill: =RGBA(54, 176, 75, 1)
-                        Visible: =ScoreShowRating
-                        Width: =Rating_Score_1.Width
-                        X: =Rating_Score_1.X
-                        Y: =Label_Text3.Y
-                  - Rating_Score_2:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =ThisItem.Score2
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score2: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: If(IsBlank(_existingRecord), 0, _existingRecord.Score1),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          )
-                        OnSelect: =Select(Parent)
-                        RatingFill: =RGBA(54, 176, 75, 1)
-                        Visible: =ScoreShowRating
-                        Width: =Rating_Score_1.Width
-                        X: =Rating_Score_1.X
-                        Y: =Label_Text2.Y
-                  - Rating_Score_1:
-                      Control: Rating@2.1.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Default: =ThisItem.Score1
-                        DisplayMode: =DisplayMode.View
-                        FocusedBorderThickness: =4
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        Max: =Max(1,tableScoreMax)
-                        OnChange: |
-                          =With(
-                              {
-                                  _selectedScore: Self.Value,
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      Score1: _selectedScore,
-
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score2: If(IsBlank(_existingRecord), 0, _existingRecord.Score2),
-                                      Score3: If(IsBlank(_existingRecord), 0, _existingRecord.Score3),
-                                      Score4: If(IsBlank(_existingRecord), 0, _existingRecord.Score4),
-                                      Score5: If(IsBlank(_existingRecord), 0, _existingRecord.Score5),
-                                      Comment: If(IsBlank(_existingRecord), "New Vote", _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          )
-                        OnSelect: =Select(Parent)
-                        RatingFill: =RGBA(54, 176, 75, 1)
-                        Visible: =ScoreShowRating
-                        Width: =Parent.Width*Gallery_View_WrapRate*0.15
-                        X: =Label_Text1_1.X + Label_Text1_1.Width
-                        Y: =Rectangle_ViewScaleLeft.Y
-                  - Label_Text5_1:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID= 5).TextLabel
-                        Visible: =ScoreShowRating
-                        Width: =Label_Text1_1.Width
-                        X: =Label_Text1_1.X
-                        Y: =Rectangle_ViewScaleLeft.Y+Self.Height*4
-                  - Label_Text4_1:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID= 4).TextLabel
-                        Visible: =ScoreShowRating
-                        Width: =Label_Text1_1.Width
-                        X: =Label_Text1_1.X
-                        Y: =Rectangle_ViewScaleLeft.Y+Self.Height*3
-                  - Label_Text3_1:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID= 3).TextLabel
-                        Visible: =ScoreShowRating
-                        Width: =Label_Text1_1.Width
-                        X: =Label_Text1_1.X
-                        Y: =Rectangle_ViewScaleLeft.Y+Self.Height*2
-                  - Label_Text2_1:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID= 2).TextLabel
-                        Visible: =ScoreShowRating
-                        Width: =Label_Text1_1.Width
-                        X: =Label_Text1_1.X
-                        Y: =Rectangle_ViewScaleLeft.Y+Self.Height
-                  - Label_Text1_1:
-                      Control: Label@2.5.1
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        Color: =RGBA(50, 49, 48, 1)
-                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                        DisabledColor: =RGBA(161, 159, 157, 1)
-                        FocusedBorderThickness: =4
-                        Font: =Font.'Segoe UI'
-                        Height: =Rectangle_ViewScaleLeft.Height/5
-                        OnSelect: =Select(Parent)
-                        Size: =Self.Height * 0.6
-                        Text: =LookUp(colLabelText,ID= 1).TextLabel
-                        Visible: =ScoreShowRating
-                        Width: =Parent.Width*Gallery_View_WrapRate*0.15
-                        X: =Rectangle_ViewScaleLeft.Width+Rectangle_ViewScaleLeft.X
-                        Y: =Rectangle_ViewScaleLeft.Y
-                  - Rectangle_ViewScaleLeft:
-                      Control: Rectangle@2.3.0
-                      Properties:
-                        BorderColor: =RGBA(0, 0, 0, 0)
-                        BorderStyle: =BorderStyle.None
-                        BorderThickness: =2
-                        DisabledFill: =RGBA(161, 159, 157, 1)
-                        Fill: =RGBA(214, 221, 224, 1)
-                        FocusedBorderThickness: =4
-                        Height: =Container_ViewTop.Width*0.25
-                        HoverFill: =RGBA(0, 120, 212, 1)
-                        OnSelect: =Select(Parent)
-                        PressedFill: =RGBA(0, 120, 212, 1)
-                        Width: =Container_ViewTop.Width*0.025
-                        X: =Container_ViewTop.RadiusTopLeft
-                        Y: =Container_ViewTop.Y + Container_ViewTop.Height+Container_ViewTop.RadiusTopLeft
-                  - Button_CopyScore:
-                      Control: ModernButton@1.0.0
-                      Properties:
-                        Align: =Align.Center
-                        Color: =RGBA(180, 214, 250, 1)
-                        Height: =Label_ProjectDetail.Height/5*2
-                        OnSelect: |+
-                          =With(
-                              {
-                                  _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
-                              },
-                              Patch(
-                                  colVotes,
-                                  If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
-                                  {
-                                      VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
-                                      VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
-                                      ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
-                                      Score1: ThisItem.Score1,
-                                      Score2: ThisItem.Score2,
-                                      Score3: ThisItem.Score3,
-                                      Score4: ThisItem.Score4,
-                                      Score5: ThisItem.Score5,
-                                      Comment: If(IsBlank(_existingRecord), TextInput_Comment.Text, _existingRecord.Comment),
-                                      VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
-                                  }
-                              )
-                          );
-                          Select( Button_totalScoreUpdate);
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        PaddingTop: =0
-                        Size: |+
-                          =Label_ProjectDetail.Height/5*2*0.6
-
-                        Text: =">"
-                        VerticalAlign: =VerticalAlign.Middle
-                        Visible: =ScoreShowRating
-                        Width: =Label_ProjectDetail.Height/5
-                        X: =(Container_ViewTop.Width-Self.Width)*0.5
-                        Y: =Rectangle_ViewScaleLeft.Y + (Rectangle_ViewScaleLeft.Height -Self.Height)*0.5
                   - Container_ViewTop:
                       Control: GroupContainer@1.5.0
                       Variant: ManualLayout
@@ -2036,6 +1151,127 @@ Screens:
                               Width: =Parent.Width*Rate1
                               X: =Parent.Width- Self.Width-Self.RadiusBottomRight
                               Y: =Parent.Height - Self.Height - Self.RadiusBottomRight
+                  - Container_GridReactions:
+                      Control: GroupContainer@1.5.0
+                      Variant: GridLayout
+                      Properties:
+                        Height: =Round( Container_Comment.Y-( Container_ViewTop.Y + Container_ViewTop.Height),0)
+                        LayoutGridColumns: =2
+                        LayoutGridRows: =3
+                        Width: |+
+                          =Container_ViewTop.Width*0.3
+                        X: =Container_ViewTop.X+Container_ViewTop.Width-Self.Width-4
+                        Y: =Container_ViewTop.Y+Container_ViewTop.Height
+                      Children:
+                        - Container_Reaction_1:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              Fill: =If(LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Reaction1, RGBA(180, 214, 250, 1),RGBA(180, 214, 250, 0))
+                              Height: =Parent.Height/Max(1,Parent.LayoutGridRows)
+                              Width: =Parent.Width/Max(1,Parent.LayoutGridColumns)
+                              X: =40
+                              Y: =40
+                            Children:
+                              - Text_Reaction_1:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Align: =Align.Center
+                                    Fill: =If(LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Reaction1, RGBA(180, 214, 250, 1),RGBA(180, 214, 250, 0))
+                                    Height: |+
+                                      =Parent.Height
+                                    OnSelect: =Select(Rectangle_Reaction_1);
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.6
+                                    Text: |-
+                                      ="👍"
+                                    Width: =Parent.Height
+                                    Wrap: =false
+                              - Rectangle_Reaction_1:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderStyle: =BorderStyle.None
+                                    DisabledFill: =RGBA(255, 255, 255,1)
+                                    Fill: =RGBA(255, 255, 255, 0.5)
+                                    FocusedBorderThickness: =4
+                                    Height: =Parent.Height
+                                    HoverFill: =RGBA(0, 0, 0, 0)
+                                    OnSelect: |+
+                                      =With(
+                                          {
+                                              _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
+                                          },
+                                          Patch(
+                                              colVotes,
+                                              If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                              {
+
+                                                  VoteID: If(IsBlank(_existingRecord), Max(colVotes, VoteID) + 1, _existingRecord.VoteID),
+                                                  VoterNameEmail: If(IsBlank(_existingRecord), UserNameRef, _existingRecord.VoterNameEmail),
+                                                  ProjectID: If(IsBlank(_existingRecord), ThisItem.ProjectID, _existingRecord.ProjectID), 
+                                                  Reaction1: Self.Visible,
+                                                  Reaction2: If(IsBlank(_existingRecord), false, _existingRecord.Reaction2),
+                                                  Reaction3: If(IsBlank(_existingRecord), false, _existingRecord.Reaction3),
+                                                  Reaction4: If(IsBlank(_existingRecord), false, _existingRecord.Reaction4),
+                                                  Reaction5: If(IsBlank(_existingRecord), false, _existingRecord.Reaction5),
+                                                  Reaction6: If(IsBlank(_existingRecord), false, _existingRecord.Reaction6),
+                                                  Reaction7: If(IsBlank(_existingRecord), false, _existingRecord.Reaction7),
+                                                  Reaction8: If(IsBlank(_existingRecord), false, _existingRecord.Reaction8),
+                                                  Reaction9: If(IsBlank(_existingRecord), false, _existingRecord.Reaction9),
+                                                  Comment: If(IsBlank(_existingRecord), "", _existingRecord.Comment),
+                                                  VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                              }
+                                          )
+                                      );
+                                      Select( Button_totalScoreUpdate);
+                                    PressedFill: =RGBA(0, 120, 212, 0.5)
+                                    Visible: =!LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef).Reaction1
+                                    Width: =Parent.Width
+                              - Text_ReactionCount_1:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    Align: =Align.Right
+                                    Height: =Parent.Height*0.5
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =2
+                                    PaddingTop: =0
+                                    Size: =Self.Height*0.7
+                                    Text: |-
+                                      =With(
+                                          {
+                                              _projectID: ThisItem.ProjectID
+                                          },
+                                          CountIf(
+                                              colVotes,
+                                              ProjectID = _projectID && Reaction1 = true
+                                          )
+                                      )
+                                    Width: =Parent.Width-Parent.Height
+                                    Wrap: =false
+                                    X: =Parent.Height
+                                    Y: =2
+                  - Label_ProjectDetail:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =RGBA(204, 218, 228, 1)
+                        Color: =RGBA(50, 49, 48, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        FocusedBorderThickness: =4
+                        Font: =Font.'Segoe UI'
+                        Height: =Round( Container_Comment.Y-( Container_ViewTop.Y + Container_ViewTop.Height),0)
+                        OnSelect: =Select(Parent)
+                        PaddingLeft: =12
+                        Size: =Self.Height * 0.6 / 8
+                        Text: =ThisItem.Detail
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Container_ViewTop.Width*0.7
+                        Y: =Container_ViewTop.Y + Container_ViewTop.Height
             - Container_ViewRight:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -2212,7 +1448,7 @@ Screens:
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               PaddingBottom: =0
-                              Size: |+
+                              Size: |
                                 =Self.Height*0.5
                               Text: ="Class"
                               Width: =Container_ViewRightTitle_1.Width
@@ -2238,7 +1474,7 @@ Screens:
                               PaddingRight: =5
                               PaddingTop: =0
                               SelectMultiple: =false
-                              Size: |+
+                              Size: |
                                 =Self.Height*0.55
                               Width: =Parent.Width*0.8
                         - Label_CategorySelector:
