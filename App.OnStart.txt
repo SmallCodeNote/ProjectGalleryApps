@@ -1,15 +1,11 @@
 Set(UserNameRef,"User1@example.com");
 
-Set(heightScaleFactor,9/16);
-Set(Gallery_View_WrapCount , 2.0);
-Set(Gallery_View_WrapRate , 0.5 );
+Set(varImageHeightFactor,9/16);
+Set(varGallery_View_WrapCount , 2.0);
+Set(varGallery_View_WrapFactor , 0.5 );
+Set(varGallery_View_HeightFactor , 1.1);
 
-Set(tableScoreShowRating,true);
-Set(ScoreShowRating,true);
-
-
-Set(Rate1,0.5);
-Set(Rate2,0.6);
+Set(varShowDetailFlag,true);
 
 ClearCollect(
     colClass,
@@ -43,7 +39,6 @@ ClearCollect(
 );
 Set(colTagCount,CountRows(colTag));
 
-
 ClearCollect(
     colSortType,
     {ID: 0, TextLabel: "None"},
@@ -73,6 +68,14 @@ Set(
     )
 );
 
+ClearCollect(
+    colReactions,
+    { ID:1, Emoji: "🌟", Meaning: "Impressive Results" },
+    { ID:2, Emoji: "✅", Meaning: "Clear & Concise" },
+    { ID:3, Emoji: "📈", Meaning: "Significant Growth" },
+    { ID:4, Emoji: "🧐", Meaning: "Deep Insight" }, 
+    { ID:5, Emoji: "🔥", Meaning: "High Impact" } 
+);
 
 ClearCollect(
     colProjects,
@@ -149,20 +152,19 @@ ForAll(
             {
                 VotedUserCount: CountRows(_filteredVotes),
                 SortKey: CountRows(_filteredVotes),
-                TotalSum1: Sum(_filteredVotes, Score1),
-                TotalSum2: Sum(_filteredVotes, Score2),
-                TotalSum3: Sum(_filteredVotes, Score3),
-                TotalSum4: Sum(_filteredVotes, Score4),
-                TotalSum5: Sum(_filteredVotes, Score5)
+                TotalSum1: CountIf(_filteredVotes,Reaction1),
+                TotalSum2: CountIf(_filteredVotes,Reaction2),
+                TotalSum3: CountIf(_filteredVotes,Reaction3),
+                TotalSum4: CountIf(_filteredVotes,Reaction4),
+                TotalSum5: CountIf(_filteredVotes,Reaction5)
             }
         )
     )
 );
  
 Clear(colSortSetting);
-
 ForAll(
-    Split("VotedUserCount,Score1,Score2,Score3,Score4,Score5,TotalSum1,TotalSum2,TotalSum3,TotalSum4,TotalSum5", ","),
+    Split("VotedUserCount,TotalSum1,TotalSum2,TotalSum3,TotalSum4,TotalSum5", ","),
     Collect(
         colSortSetting,
         {
@@ -212,4 +214,126 @@ ClearCollect(
             ""
         )
     )
-)
+);
+
+ClearCollect(
+    colViewProjects,
+    AddColumns(
+        colProjects As P,
+        UserVote,
+        LookUp(
+            colVotes,
+            ProjectID = P.ProjectID &&
+            VoterNameEmail = UserNameRef
+        )
+    )
+);
+
+ClearCollect(
+    colMyVotedProjectIds,
+    Distinct(
+        Filter(
+            colVotes,
+            VoterNameEmail = UserNameRef
+        ),
+        ProjectID
+    )
+);
+
+ClearCollect(
+    colMyVotedProjectProgressBase,
+    AddColumns(
+        colProjects As P,
+        IsVoted,
+        P.ProjectID in colMyVotedProjectIds.Value
+    )
+);
+
+// ========================================
+// 1. Total Progress
+// ========================================
+With(
+    {
+        _totalCount: colProjectCount,
+        _votedCount: CountRows(colMyVotedProjectIds)
+    },
+    ClearCollect(
+        colTotalProgress,
+        {
+            Class: "Total Progress",
+            VotedCount: _votedCount,
+            TotalCount: _totalCount,
+            Progress: If(
+                IsBlank(_totalCount) || _totalCount = 0,
+                0,
+                100 * _votedCount / _totalCount
+            )
+        }
+    )
+);
+
+// ========================================
+// 2. Class Progress
+// ========================================
+ClearCollect(
+    colClassProgress,
+    ForAll(
+        GroupBy(
+            colMyVotedProjectProgressBase,
+            Class,
+            GroupItems
+        ) As G,
+        With(
+            {
+                _totalCount: CountRows(G.GroupItems),
+                _votedCount: CountIf(
+                    G.GroupItems,
+                    IsVoted
+                )
+            },
+            {
+                Class: G.Class,
+                VotedCount: _votedCount,
+                TotalCount: _totalCount,
+                Progress: If(
+                    _totalCount = 0,
+                    0,
+                    100 * _votedCount / _totalCount
+                )
+            }
+        )
+    )
+);
+
+// ========================================
+// 3. Category Progress
+// ========================================
+ClearCollect(
+    colCategoryProgress,
+    ForAll(
+        GroupBy(
+            colMyVotedProjectProgressBase,
+            Category,
+            GroupItems
+        ) As G,
+        With(
+            {
+                _totalCount: CountRows(G.GroupItems),
+                _votedCount: CountIf(
+                    G.GroupItems,
+                    IsVoted
+                )
+            },
+            {
+                Category: G.Category,
+                VotedCount: _votedCount,
+                TotalCount: _totalCount,
+                Progress: If(
+                    _totalCount = 0,
+                    0,
+                    100 * _votedCount / _totalCount
+                )
+            }
+        )
+    )
+);
