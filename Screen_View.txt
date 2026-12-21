@@ -98,6 +98,7 @@ Screens:
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
+                        LayoutOverflowY: =LayoutOverflow.Scroll
                         PaddingBottom: =Max(8, Round(App.Width * 0.006, 0))
                         PaddingLeft: =Max(8, Round(App.Width * 0.006, 0))
                         PaddingRight: =Max(8, Round(App.Width * 0.006, 0))
@@ -484,6 +485,7 @@ Screens:
                         Height: =App.Width*0.15*0.2
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =2
                         LayoutMinWidth: =100
                         PaddingBottom: =8
                         PaddingLeft: =8
@@ -527,54 +529,6 @@ Screens:
                               Width: =Parent.Height
                               X: =40
                               Y: =40
-                        - Button_totalScoreUpdate:
-                            Control: Classic/Button@2.2.0
-                            Properties:
-                              BorderColor: =RGBA(0, 0, 0, 0)
-                              BorderStyle: =BorderStyle.None
-                              Color: =RGBA(255, 255, 255, 1)
-                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
-                              DisabledColor: =RGBA(161, 159, 157, 1)
-                              DisabledFill: =RGBA(242, 242, 241, 0)
-                              Fill: =RGBA(0, 120, 212, 1)
-                              Font: =Font.'Segoe UI'
-                              HoverBorderColor: =RGBA(0, 0, 0, 0)
-                              HoverColor: =RGBA(255, 255, 255, 1)
-                              HoverFill: =RGBA(16, 110, 190, 1)
-                              OnSelect: |-
-                                =ForAll(
-                                    colProjects As _proj,
-                                    With(
-                                        {
-                                            _filteredVotes: Filter(colVotes, ProjectID = _proj.ProjectID)
-                                        },
-                                        Patch(
-                                            colProjects,
-                                            _proj,
-                                            {
-                                                VotedUserCount: CountRows(_filteredVotes),
-                                                //SortKey: CountRows(_filteredVotes),
-                                                TotalSum1: Sum(_filteredVotes, Score1),
-                                                TotalSum2: Sum(_filteredVotes, Score2),
-                                                TotalSum3: Sum(_filteredVotes, Score3),
-                                                TotalSum4: Sum(_filteredVotes, Score4),
-                                                TotalSum5: Sum(_filteredVotes, Score5)
-                                            }
-                                        )
-                                    )
-                                );
-                              PressedBorderColor: =RGBA(0, 69, 120, 1)
-                              PressedColor: =RGBA(255, 255, 255, 1)
-                              PressedFill: =RGBA(16, 110, 190, 1)
-                              RadiusBottomLeft: =0
-                              RadiusBottomRight: =0
-                              RadiusTopLeft: =0
-                              RadiusTopRight: =0
-                              Text: =
-                              Visible: =false
-                              Width: =Parent.Height
-                              X: =40
-                              Y: =40
                         - Button_RebuildSortKey:
                             Control: Classic/Button@2.2.0
                             Properties:
@@ -586,6 +540,7 @@ Screens:
                               DisabledFill: =RGBA(242, 242, 241, 0)
                               Fill: =RGBA(0, 120, 212, 1)
                               Font: =Font.'Segoe UI'
+                              Height: =Parent.Height
                               HoverBorderColor: =RGBA(0, 0, 0, 0)
                               HoverColor: =RGBA(255, 255, 255, 1)
                               HoverFill: =RGBA(16, 110, 190, 1)
@@ -656,7 +611,7 @@ Screens:
                               RadiusTopRight: =0
                               Text: =
                               Visible: =false
-                              Width: =Parent.Height
+                              Width: =Parent.Height*0.5
                               X: =40
                               Y: =40
             - Gallery_View:
@@ -1089,11 +1044,30 @@ Screens:
                                                 Text: =LookUp(colReactions,ID=1).Emoji
                                                 Width: =Parent.Height
                                                 Wrap: =false
+                                          - Rectangle_Reaction_1:
+                                              Control: Rectangle@2.3.0
+                                              Properties:
+                                                BorderColor: =RGBA(0, 0, 0, 0)
+                                                BorderStyle: =BorderStyle.None
+                                                DisabledFill: =RGBA(255, 255, 255,1)
+                                                Fill: |-
+                                                  =If( !Coalesce(
+                                                      ThisItem.UserVote.Reaction1,
+                                                      false
+                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
+                                                FocusedBorderThickness: =4
+                                                Height: =Parent.Height
+                                                HoverFill: =RGBA(0, 0, 0, 0)
+                                                OnSelect: |-
+                                                  =UpdateContext({varUpdateReactionCountX_TargetReaction: 1});Select(Button_UpdateReactionCountX);
+                                                PressedFill: =RGBA(0, 120, 212, 0.5)
+                                                Width: =Parent.Width
                                           - Text_ReactionCount_1:
                                               Control: ModernText@1.0.2
                                               Properties:
                                                 Align: =Align.Right
                                                 Height: =Parent.Height*0.5
+                                                OnSelect: =Select(Rectangle_Reaction_1);
                                                 PaddingBottom: =0
                                                 PaddingLeft: =0
                                                 PaddingRight: =4
@@ -1113,153 +1087,6 @@ Screens:
                                                 Wrap: =false
                                                 X: =Parent.Height
                                                 Y: =2
-                                          - Rectangle_Reaction_1:
-                                              Control: Rectangle@2.3.0
-                                              Properties:
-                                                BorderColor: =RGBA(0, 0, 0, 0)
-                                                BorderStyle: =BorderStyle.None
-                                                DisabledFill: =RGBA(255, 255, 255,1)
-                                                Fill: |-
-                                                  =If( !Coalesce(
-                                                      ThisItem.UserVote.Reaction1,
-                                                      false
-                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
-                                                FocusedBorderThickness: =4
-                                                Height: =Parent.Height
-                                                HoverFill: =RGBA(0, 0, 0, 0)
-                                                OnSelect: |-
-                                                  =With(
-                                                      {
-                                                          _projectID: ThisItem.ProjectID,
-                                                          _existingRecord:
-                                                              LookUp(
-                                                                  colVotes,
-                                                                  ProjectID = ThisItem.ProjectID &&
-                                                                  VoterNameEmail = UserNameRef
-                                                              )
-                                                      },
-                                                      With(
-                                                          {
-                                                              _oldReaction:
-                                                                  Coalesce(
-                                                                      _existingRecord.Reaction1,
-                                                                      false
-                                                                  )
-                                                          },
-                                                          With(
-                                                              {
-                                                                  _newReaction: !_oldReaction,
-                                                                  _delta: If(_oldReaction, -1, 1)
-                                                              },
-                                                              With(
-                                                                  {
-                                                                      _updatedVote:
-                                                                          Patch(
-                                                                              colVotes,
-                                                                              If(
-                                                                                  IsBlank(_existingRecord),
-                                                                                  Defaults(colVotes),
-                                                                                  _existingRecord
-                                                                              ),
-                                                                              {
-                                                                                  VoteID:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Coalesce(Max(colVotes, VoteID), 0) + 1,
-                                                                                          _existingRecord.VoteID
-                                                                                      ),
-                                                                                  ProjectID: _projectID,
-                                                                                  VoterNameEmail: UserNameRef,
-                                                                                  Reaction1: _newReaction,
-                                                                                  Reaction2: Coalesce(_existingRecord.Reaction2, false),
-                                                                                  Reaction3: Coalesce(_existingRecord.Reaction3, false),
-                                                                                  Reaction4: Coalesce(_existingRecord.Reaction4, false),
-                                                                                  Reaction5: Coalesce(_existingRecord.Reaction5, false),
-                                                                                  Reaction6: Coalesce(_existingRecord.Reaction6, false),
-                                                                                  Reaction7: Coalesce(_existingRecord.Reaction7, false),
-                                                                                  Reaction8: Coalesce(_existingRecord.Reaction8, false),
-                                                                                  Reaction9: Coalesce(_existingRecord.Reaction9, false),
-                                                                                  Comment: Coalesce(_existingRecord.Comment, ""),
-                                                                                  VoteDate:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Now(),
-                                                                                          _existingRecord.VoteDate
-                                                                                      )
-                                                                              }
-                                                                          )
-                                                                  },
-                                                                  Patch(
-                                                                      colViewProjects,
-                                                                      LookUp(
-                                                                          colViewProjects,
-                                                                          ProjectID = _projectID
-                                                                      ),
-                                                                      {
-                                                                          UserVote: _updatedVote,
-                                                                          TotalSum1:
-                                                                              Max(
-                                                                                  0,
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          TotalSum1
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + _delta
-                                                                              )
-                                                                      }
-                                                                  );
-
-                                                                  If(
-                                                                      IsBlank(_existingRecord),
-                                                                      With(
-                                                                          {
-                                                                              _project:
-                                                                                  LookUp(
-                                                                                      colProjects,
-                                                                                      ProjectID = _projectID
-                                                                                  )
-                                                                          },
-                                                                          Patch(
-                                                                              colProjects,
-                                                                              _project,
-                                                                              {
-                                                                                  VotedUserCount:
-                                                                                      Coalesce(
-                                                                                          _project.VotedUserCount,
-                                                                                          0
-                                                                                      ) + 1
-                                                                              }
-                                                                          )
-                                                                      );
-
-                                                                      Patch(
-                                                                          colViewProjects,
-                                                                          LookUp(
-                                                                              colViewProjects,
-                                                                              ProjectID = _projectID
-                                                                          ),
-                                                                          {
-                                                                              VotedUserCount:
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          VotedUserCount
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + 1
-                                                                          }
-                                                                      )
-                                                                  )
-                                                              )
-                                                          )
-                                                      )
-                                                  );
-                                                PressedFill: =RGBA(0, 120, 212, 0.5)
-                                                Width: =Parent.Width
                                     - Container_Reaction_2:
                                         Control: GroupContainer@1.5.0
                                         Variant: ManualLayout
@@ -1292,11 +1119,30 @@ Screens:
                                                 Text: =LookUp(colReactions,ID=2).Emoji
                                                 Width: =Parent.Height
                                                 Wrap: =false
+                                          - Rectangle_Reaction_2:
+                                              Control: Rectangle@2.3.0
+                                              Properties:
+                                                BorderColor: =RGBA(0, 0, 0, 0)
+                                                BorderStyle: =BorderStyle.None
+                                                DisabledFill: =RGBA(255, 255, 255,1)
+                                                Fill: |-
+                                                  =If( !Coalesce(
+                                                      ThisItem.UserVote.Reaction2,
+                                                      false
+                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
+                                                FocusedBorderThickness: =4
+                                                Height: =Parent.Height
+                                                HoverFill: =RGBA(0, 0, 0, 0)
+                                                OnSelect: |-
+                                                  =UpdateContext({varUpdateReactionCountX_TargetReaction: 2});Select(Button_UpdateReactionCountX);
+                                                PressedFill: =RGBA(0, 120, 212, 0.5)
+                                                Width: =Parent.Width
                                           - Text_ReactionCount_2:
                                               Control: ModernText@1.0.2
                                               Properties:
                                                 Align: =Align.Right
                                                 Height: =Parent.Height*0.5
+                                                OnSelect: =Select(Rectangle_Reaction_2);
                                                 PaddingBottom: =0
                                                 PaddingLeft: =0
                                                 PaddingRight: =4
@@ -1316,152 +1162,6 @@ Screens:
                                                 Wrap: =false
                                                 X: =Parent.Height
                                                 Y: =2
-                                          - Rectangle_Reaction_2:
-                                              Control: Rectangle@2.3.0
-                                              Properties:
-                                                BorderColor: =RGBA(0, 0, 0, 0)
-                                                BorderStyle: =BorderStyle.None
-                                                DisabledFill: =RGBA(255, 255, 255,1)
-                                                Fill: |-
-                                                  =If( !Coalesce(
-                                                      ThisItem.UserVote.Reaction2,
-                                                      false
-                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
-                                                FocusedBorderThickness: =4
-                                                Height: =Parent.Height
-                                                HoverFill: =RGBA(0, 0, 0, 0)
-                                                OnSelect: |-
-                                                  =With(
-                                                      {
-                                                          _projectID: ThisItem.ProjectID,
-                                                          _existingRecord:
-                                                              LookUp(
-                                                                  colVotes,
-                                                                  ProjectID = ThisItem.ProjectID &&
-                                                                  VoterNameEmail = UserNameRef
-                                                              )
-                                                      },
-                                                      With(
-                                                          {
-                                                              _oldReaction:
-                                                                  Coalesce(
-                                                                      _existingRecord.Reaction2,
-                                                                      false
-                                                                  )
-                                                          },
-                                                          With(
-                                                              {
-                                                                  _newReaction: !_oldReaction,
-                                                                  _delta: If(_oldReaction, -1, 1)
-                                                              },
-                                                              With(
-                                                                  {
-                                                                      _updatedVote:
-                                                                          Patch(
-                                                                              colVotes,
-                                                                              If(
-                                                                                  IsBlank(_existingRecord),
-                                                                                  Defaults(colVotes),
-                                                                                  _existingRecord
-                                                                              ),
-                                                                              {
-                                                                                  VoteID:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Coalesce(Max(colVotes, VoteID), 0) + 1,
-                                                                                          _existingRecord.VoteID
-                                                                                      ),
-                                                                                  ProjectID: _projectID,
-                                                                                  VoterNameEmail: UserNameRef,
-                                                                                  Reaction2: _newReaction,
-                                                                                  Reaction1: Coalesce(_existingRecord.Reaction1, false),
-                                                                                  Reaction3: Coalesce(_existingRecord.Reaction3, false),
-                                                                                  Reaction4: Coalesce(_existingRecord.Reaction4, false),
-                                                                                  Reaction5: Coalesce(_existingRecord.Reaction5, false),
-                                                                                  Reaction6: Coalesce(_existingRecord.Reaction6, false),
-                                                                                  Reaction7: Coalesce(_existingRecord.Reaction7, false),
-                                                                                  Reaction8: Coalesce(_existingRecord.Reaction8, false),
-                                                                                  Reaction9: Coalesce(_existingRecord.Reaction9, false),
-                                                                                  Comment: Coalesce(_existingRecord.Comment, ""),
-                                                                                  VoteDate:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Now(),
-                                                                                          _existingRecord.VoteDate
-                                                                                      )
-                                                                              }
-                                                                          )
-                                                                  },
-                                                                  Patch(
-                                                                      colViewProjects,
-                                                                      LookUp(
-                                                                          colViewProjects,
-                                                                          ProjectID = _projectID
-                                                                      ),
-                                                                      {
-                                                                          UserVote: _updatedVote,
-                                                                          TotalSum2:
-                                                                              Max(
-                                                                                  0,
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          TotalSum2
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + _delta
-                                                                              )
-                                                                      }
-                                                                  );
-
-                                                                  If(
-                                                                      IsBlank(_existingRecord),
-                                                                      With(
-                                                                          {
-                                                                              _project:
-                                                                                  LookUp(
-                                                                                      colProjects,
-                                                                                      ProjectID = _projectID
-                                                                                  )
-                                                                          },
-                                                                          Patch(
-                                                                              colProjects,
-                                                                              _project,
-                                                                              {
-                                                                                  VotedUserCount:
-                                                                                      Coalesce(
-                                                                                          _project.VotedUserCount,
-                                                                                          0
-                                                                                      ) + 1
-                                                                              }
-                                                                          )
-                                                                      );
-
-                                                                      Patch(
-                                                                          colViewProjects,
-                                                                          LookUp(
-                                                                              colViewProjects,
-                                                                              ProjectID = _projectID
-                                                                          ),
-                                                                          {
-                                                                              VotedUserCount:
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          VotedUserCount
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + 1
-                                                                      }
-                                                                  )
-                                                              )
-                                                          )
-                                                      )
-                                                  ));
-                                                PressedFill: =RGBA(0, 120, 212, 0.5)
-                                                Width: =Parent.Width
                                     - Container_Reaction_3:
                                         Control: GroupContainer@1.5.0
                                         Variant: ManualLayout
@@ -1494,11 +1194,30 @@ Screens:
                                                 Text: =LookUp(colReactions,ID=3).Emoji
                                                 Width: =Parent.Height
                                                 Wrap: =false
+                                          - Rectangle_Reaction_3:
+                                              Control: Rectangle@2.3.0
+                                              Properties:
+                                                BorderColor: =RGBA(0, 0, 0, 0)
+                                                BorderStyle: =BorderStyle.None
+                                                DisabledFill: =RGBA(255, 255, 255,1)
+                                                Fill: |-
+                                                  =If( !Coalesce(
+                                                      ThisItem.UserVote.Reaction3,
+                                                      false
+                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
+                                                FocusedBorderThickness: =4
+                                                Height: =Parent.Height
+                                                HoverFill: =RGBA(0, 0, 0, 0)
+                                                OnSelect: |-
+                                                  =UpdateContext({varUpdateReactionCountX_TargetReaction: 3});Select(Button_UpdateReactionCountX);
+                                                PressedFill: =RGBA(0, 120, 212, 0.5)
+                                                Width: =Parent.Width
                                           - Text_ReactionCount_3:
                                               Control: ModernText@1.0.2
                                               Properties:
                                                 Align: =Align.Right
                                                 Height: =Parent.Height*0.5
+                                                OnSelect: =Select(Rectangle_Reaction_3);
                                                 PaddingBottom: =0
                                                 PaddingLeft: =0
                                                 PaddingRight: =4
@@ -1518,152 +1237,6 @@ Screens:
                                                 Wrap: =false
                                                 X: =Parent.Height
                                                 Y: =2
-                                          - Rectangle_Reaction_3:
-                                              Control: Rectangle@2.3.0
-                                              Properties:
-                                                BorderColor: =RGBA(0, 0, 0, 0)
-                                                BorderStyle: =BorderStyle.None
-                                                DisabledFill: =RGBA(255, 255, 255,1)
-                                                Fill: |-
-                                                  =If( !Coalesce(
-                                                      ThisItem.UserVote.Reaction3,
-                                                      false
-                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
-                                                FocusedBorderThickness: =4
-                                                Height: =Parent.Height
-                                                HoverFill: =RGBA(0, 0, 0, 0)
-                                                OnSelect: |-
-                                                  =With(
-                                                      {
-                                                          _projectID: ThisItem.ProjectID,
-                                                          _existingRecord:
-                                                              LookUp(
-                                                                  colVotes,
-                                                                  ProjectID = ThisItem.ProjectID &&
-                                                                  VoterNameEmail = UserNameRef
-                                                              )
-                                                      },
-                                                      With(
-                                                          {
-                                                              _oldReaction:
-                                                                  Coalesce(
-                                                                      _existingRecord.Reaction3,
-                                                                      false
-                                                                  )
-                                                          },
-                                                          With(
-                                                              {
-                                                                  _newReaction: !_oldReaction,
-                                                                  _delta: If(_oldReaction, -1, 1)
-                                                              },
-                                                              With(
-                                                                  {
-                                                                      _updatedVote:
-                                                                          Patch(
-                                                                              colVotes,
-                                                                              If(
-                                                                                  IsBlank(_existingRecord),
-                                                                                  Defaults(colVotes),
-                                                                                  _existingRecord
-                                                                              ),
-                                                                              {
-                                                                                  VoteID:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Coalesce(Max(colVotes, VoteID), 0) + 1,
-                                                                                          _existingRecord.VoteID
-                                                                                      ),
-                                                                                  ProjectID: _projectID,
-                                                                                  VoterNameEmail: UserNameRef,
-                                                                                  Reaction3: _newReaction,
-                                                                                  Reaction1: Coalesce(_existingRecord.Reaction1, false),
-                                                                                  Reaction2: Coalesce(_existingRecord.Reaction2, false),
-                                                                                  Reaction4: Coalesce(_existingRecord.Reaction4, false),
-                                                                                  Reaction5: Coalesce(_existingRecord.Reaction5, false),
-                                                                                  Reaction6: Coalesce(_existingRecord.Reaction6, false),
-                                                                                  Reaction7: Coalesce(_existingRecord.Reaction7, false),
-                                                                                  Reaction8: Coalesce(_existingRecord.Reaction8, false),
-                                                                                  Reaction9: Coalesce(_existingRecord.Reaction9, false),
-                                                                                  Comment: Coalesce(_existingRecord.Comment, ""),
-                                                                                  VoteDate:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Now(),
-                                                                                          _existingRecord.VoteDate
-                                                                                      )
-                                                                              }
-                                                                          )
-                                                                  },
-                                                                  Patch(
-                                                                      colViewProjects,
-                                                                      LookUp(
-                                                                          colViewProjects,
-                                                                          ProjectID = _projectID
-                                                                      ),
-                                                                      {
-                                                                          UserVote: _updatedVote,
-                                                                          TotalSum3:
-                                                                              Max(
-                                                                                  0,
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          TotalSum3
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + _delta
-                                                                              )
-                                                                      }
-                                                                  );
-
-                                                                  If(
-                                                                      IsBlank(_existingRecord),
-                                                                      With(
-                                                                          {
-                                                                              _project:
-                                                                                  LookUp(
-                                                                                      colProjects,
-                                                                                      ProjectID = _projectID
-                                                                                  )
-                                                                          },
-                                                                          Patch(
-                                                                              colProjects,
-                                                                              _project,
-                                                                              {
-                                                                                  VotedUserCount:
-                                                                                      Coalesce(
-                                                                                          _project.VotedUserCount,
-                                                                                          0
-                                                                                      ) + 1
-                                                                              }
-                                                                          )
-                                                                      );
-
-                                                                      Patch(
-                                                                          colViewProjects,
-                                                                          LookUp(
-                                                                              colViewProjects,
-                                                                              ProjectID = _projectID
-                                                                          ),
-                                                                          {
-                                                                              VotedUserCount:
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          VotedUserCount
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + 1
-                                                                      }
-                                                                  )
-                                                              )
-                                                          )
-                                                      )
-                                                  ));
-                                                PressedFill: =RGBA(0, 120, 212, 0.5)
-                                                Width: =Parent.Width
                                     - Container_Reaction_4:
                                         Control: GroupContainer@1.5.0
                                         Variant: ManualLayout
@@ -1696,11 +1269,30 @@ Screens:
                                                 Text: =LookUp(colReactions,ID=4).Emoji
                                                 Width: =Parent.Height
                                                 Wrap: =false
+                                          - Rectangle_Reaction_4:
+                                              Control: Rectangle@2.3.0
+                                              Properties:
+                                                BorderColor: =RGBA(0, 0, 0, 0)
+                                                BorderStyle: =BorderStyle.None
+                                                DisabledFill: =RGBA(255, 255, 255,1)
+                                                Fill: |-
+                                                  =If( !Coalesce(
+                                                      ThisItem.UserVote.Reaction4,
+                                                      false
+                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
+                                                FocusedBorderThickness: =4
+                                                Height: =Parent.Height
+                                                HoverFill: =RGBA(0, 0, 0, 0)
+                                                OnSelect: |-
+                                                  =UpdateContext({varUpdateReactionCountX_TargetReaction: 4});Select(Button_UpdateReactionCountX);
+                                                PressedFill: =RGBA(0, 120, 212, 0.5)
+                                                Width: =Parent.Width
                                           - Text_ReactionCount_4:
                                               Control: ModernText@1.0.2
                                               Properties:
                                                 Align: =Align.Right
                                                 Height: =Parent.Height*0.5
+                                                OnSelect: =Select(Rectangle_Reaction_4);
                                                 PaddingBottom: =0
                                                 PaddingLeft: =0
                                                 PaddingRight: =4
@@ -1720,152 +1312,6 @@ Screens:
                                                 Wrap: =false
                                                 X: =Parent.Height
                                                 Y: =2
-                                          - Rectangle_Reaction_4:
-                                              Control: Rectangle@2.3.0
-                                              Properties:
-                                                BorderColor: =RGBA(0, 0, 0, 0)
-                                                BorderStyle: =BorderStyle.None
-                                                DisabledFill: =RGBA(255, 255, 255,1)
-                                                Fill: |-
-                                                  =If( !Coalesce(
-                                                      ThisItem.UserVote.Reaction4,
-                                                      false
-                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
-                                                FocusedBorderThickness: =4
-                                                Height: =Parent.Height
-                                                HoverFill: =RGBA(0, 0, 0, 0)
-                                                OnSelect: |-
-                                                  =With(
-                                                      {
-                                                          _projectID: ThisItem.ProjectID,
-                                                          _existingRecord:
-                                                              LookUp(
-                                                                  colVotes,
-                                                                  ProjectID = ThisItem.ProjectID &&
-                                                                  VoterNameEmail = UserNameRef
-                                                              )
-                                                      },
-                                                      With(
-                                                          {
-                                                              _oldReaction:
-                                                                  Coalesce(
-                                                                      _existingRecord.Reaction4,
-                                                                      false
-                                                                  )
-                                                          },
-                                                          With(
-                                                              {
-                                                                  _newReaction: !_oldReaction,
-                                                                  _delta: If(_oldReaction, -1, 1)
-                                                              },
-                                                              With(
-                                                                  {
-                                                                      _updatedVote:
-                                                                          Patch(
-                                                                              colVotes,
-                                                                              If(
-                                                                                  IsBlank(_existingRecord),
-                                                                                  Defaults(colVotes),
-                                                                                  _existingRecord
-                                                                              ),
-                                                                              {
-                                                                                  VoteID:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Coalesce(Max(colVotes, VoteID), 0) + 1,
-                                                                                          _existingRecord.VoteID
-                                                                                      ),
-                                                                                  ProjectID: _projectID,
-                                                                                  VoterNameEmail: UserNameRef,
-                                                                                  Reaction4: _newReaction,
-                                                                                  Reaction1: Coalesce(_existingRecord.Reaction1, false),
-                                                                                  Reaction2: Coalesce(_existingRecord.Reaction2, false),
-                                                                                  Reaction3: Coalesce(_existingRecord.Reaction3, false),
-                                                                                  Reaction5: Coalesce(_existingRecord.Reaction5, false),
-                                                                                  Reaction6: Coalesce(_existingRecord.Reaction6, false),
-                                                                                  Reaction7: Coalesce(_existingRecord.Reaction7, false),
-                                                                                  Reaction8: Coalesce(_existingRecord.Reaction8, false),
-                                                                                  Reaction9: Coalesce(_existingRecord.Reaction9, false),
-                                                                                  Comment: Coalesce(_existingRecord.Comment, ""),
-                                                                                  VoteDate:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Now(),
-                                                                                          _existingRecord.VoteDate
-                                                                                      )
-                                                                              }
-                                                                          )
-                                                                  },
-                                                                  Patch(
-                                                                      colViewProjects,
-                                                                      LookUp(
-                                                                          colViewProjects,
-                                                                          ProjectID = _projectID
-                                                                      ),
-                                                                      {
-                                                                          UserVote: _updatedVote,
-                                                                          TotalSum4:
-                                                                              Max(
-                                                                                  0,
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          TotalSum4
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + _delta
-                                                                              )
-                                                                      }
-                                                                  );
-
-                                                                  If(
-                                                                      IsBlank(_existingRecord),
-                                                                      With(
-                                                                          {
-                                                                              _project:
-                                                                                  LookUp(
-                                                                                      colProjects,
-                                                                                      ProjectID = _projectID
-                                                                                  )
-                                                                          },
-                                                                          Patch(
-                                                                              colProjects,
-                                                                              _project,
-                                                                              {
-                                                                                  VotedUserCount:
-                                                                                      Coalesce(
-                                                                                          _project.VotedUserCount,
-                                                                                          0
-                                                                                      ) + 1
-                                                                              }
-                                                                          )
-                                                                      );
-
-                                                                      Patch(
-                                                                          colViewProjects,
-                                                                          LookUp(
-                                                                              colViewProjects,
-                                                                              ProjectID = _projectID
-                                                                          ),
-                                                                          {
-                                                                              VotedUserCount:
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          VotedUserCount
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + 1
-                                                                      }
-                                                                  )
-                                                              )
-                                                          )
-                                                      )
-                                                  ));
-                                                PressedFill: =RGBA(0, 120, 212, 0.5)
-                                                Width: =Parent.Width
                                     - Container_Reaction_5:
                                         Control: GroupContainer@1.5.0
                                         Variant: ManualLayout
@@ -1898,11 +1344,30 @@ Screens:
                                                 Text: =LookUp(colReactions,ID=5).Emoji
                                                 Width: =Parent.Height
                                                 Wrap: =false
+                                          - Rectangle_Reaction_5:
+                                              Control: Rectangle@2.3.0
+                                              Properties:
+                                                BorderColor: =RGBA(0, 0, 0, 0)
+                                                BorderStyle: =BorderStyle.None
+                                                DisabledFill: =RGBA(255, 255, 255,1)
+                                                Fill: |-
+                                                  =If( !Coalesce(
+                                                      ThisItem.UserVote.Reaction5,
+                                                      false
+                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
+                                                FocusedBorderThickness: =4
+                                                Height: =Parent.Height
+                                                HoverFill: =RGBA(0, 0, 0, 0)
+                                                OnSelect: |-
+                                                  =UpdateContext({varUpdateReactionCountX_TargetReaction: 5});Select(Button_UpdateReactionCountX);
+                                                PressedFill: =RGBA(0, 120, 212, 0.5)
+                                                Width: =Parent.Width
                                           - Text_ReactionCount_5:
                                               Control: ModernText@1.0.2
                                               Properties:
                                                 Align: =Align.Right
                                                 Height: =Parent.Height*0.5
+                                                OnSelect: =Select(Rectangle_Reaction_5);
                                                 PaddingBottom: =0
                                                 PaddingLeft: =0
                                                 PaddingRight: =4
@@ -1922,152 +1387,118 @@ Screens:
                                                 Wrap: =false
                                                 X: =Parent.Height
                                                 Y: =2
-                                          - Rectangle_Reaction_5:
-                                              Control: Rectangle@2.3.0
-                                              Properties:
-                                                BorderColor: =RGBA(0, 0, 0, 0)
-                                                BorderStyle: =BorderStyle.None
-                                                DisabledFill: =RGBA(255, 255, 255,1)
-                                                Fill: |-
-                                                  =If( !Coalesce(
-                                                      ThisItem.UserVote.Reaction5,
-                                                      false
-                                                  ),RGBA(255, 255, 255, 0.5),RGBA(255, 255, 255, 0.0))
-                                                FocusedBorderThickness: =4
-                                                Height: =Parent.Height
-                                                HoverFill: =RGBA(0, 0, 0, 0)
-                                                OnSelect: |-
-                                                  =With(
+                              - Button_UpdateReactionCountX:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderStyle: =BorderStyle.None
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    DisabledFill: =RGBA(242, 242, 241, 0)
+                                    Fill: =RGBA(0, 120, 212, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =Parent.Height
+                                    HoverBorderColor: =RGBA(0, 0, 0, 0)
+                                    HoverColor: =RGBA(255, 255, 255, 1)
+                                    HoverFill: =RGBA(16, 110, 190, 1)
+                                    OnSelect: |-
+                                      =With(
+                                          {
+                                              _targetIdx: varUpdateReactionCountX_TargetReaction,
+                                              _projectID: ThisItem.ProjectID,
+                                              _existingRecord: LookUp(colVotes, ProjectID = ThisItem.ProjectID && VoterNameEmail = UserNameRef)
+                                          },
+                                          With(
+                                              {
+                                                  _oldVal: Switch(_targetIdx,
+                                                      1, Coalesce(_existingRecord.Reaction1, false),
+                                                      2, Coalesce(_existingRecord.Reaction2, false),
+                                                      3, Coalesce(_existingRecord.Reaction3, false),
+                                                      4, Coalesce(_existingRecord.Reaction4, false),
+                                                      5, Coalesce(_existingRecord.Reaction5, false),
+                                                      6, Coalesce(_existingRecord.Reaction6, false),
+                                                      7, Coalesce(_existingRecord.Reaction7, false),
+                                                      8, Coalesce(_existingRecord.Reaction8, false),
+                                                      9, Coalesce(_existingRecord.Reaction9, false)
+                                                  ),
+                                                  _project: LookUp(colViewProjects, ProjectID = _projectID)
+                                              },
+                                              With(
+                                                  {
+                                                      _newVal: !_oldVal,
+                                                      _delta: If(_oldVal, -1, 1)
+                                                  },
+                                                  With(
                                                       {
-                                                          _projectID: ThisItem.ProjectID,
-                                                          _existingRecord:
-                                                              LookUp(
-                                                                  colVotes,
-                                                                  ProjectID = ThisItem.ProjectID &&
-                                                                  VoterNameEmail = UserNameRef
-                                                              )
-                                                      },
-                                                      With(
-                                                          {
-                                                              _oldReaction:
-                                                                  Coalesce(
-                                                                      _existingRecord.Reaction5,
-                                                                      false
-                                                                  )
-                                                          },
-                                                          With(
+                                                          _updatedVote: Patch(
+                                                              colVotes,
+                                                              If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
                                                               {
-                                                                  _newReaction: !_oldReaction,
-                                                                  _delta: If(_oldReaction, -1, 1)
-                                                              },
-                                                              With(
-                                                                  {
-                                                                      _updatedVote:
-                                                                          Patch(
-                                                                              colVotes,
-                                                                              If(
-                                                                                  IsBlank(_existingRecord),
-                                                                                  Defaults(colVotes),
-                                                                                  _existingRecord
-                                                                              ),
-                                                                              {
-                                                                                  VoteID:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Coalesce(Max(colVotes, VoteID), 0) + 1,
-                                                                                          _existingRecord.VoteID
-                                                                                      ),
-                                                                                  ProjectID: _projectID,
-                                                                                  VoterNameEmail: UserNameRef,
-                                                                                  Reaction5: _newReaction,
-                                                                                  Reaction1: Coalesce(_existingRecord.Reaction1, false),
-                                                                                  Reaction2: Coalesce(_existingRecord.Reaction2, false),
-                                                                                  Reaction3: Coalesce(_existingRecord.Reaction3, false),
-                                                                                  Reaction4: Coalesce(_existingRecord.Reaction4, false),
-                                                                                  Reaction6: Coalesce(_existingRecord.Reaction6, false),
-                                                                                  Reaction7: Coalesce(_existingRecord.Reaction7, false),
-                                                                                  Reaction8: Coalesce(_existingRecord.Reaction8, false),
-                                                                                  Reaction9: Coalesce(_existingRecord.Reaction9, false),
-                                                                                  Comment: Coalesce(_existingRecord.Comment, ""),
-                                                                                  VoteDate:
-                                                                                      If(
-                                                                                          IsBlank(_existingRecord),
-                                                                                          Now(),
-                                                                                          _existingRecord.VoteDate
-                                                                                      )
-                                                                              }
-                                                                          )
-                                                                  },
-                                                                  Patch(
-                                                                      colViewProjects,
-                                                                      LookUp(
-                                                                          colViewProjects,
-                                                                          ProjectID = _projectID
-                                                                      ),
-                                                                      {
-                                                                          UserVote: _updatedVote,
-                                                                          TotalSum5:
-                                                                              Max(
-                                                                                  0,
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          TotalSum5
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + _delta
-                                                                              )
-                                                                      }
-                                                                  );
-
-                                                                  If(
-                                                                      IsBlank(_existingRecord),
-                                                                      With(
-                                                                          {
-                                                                              _project:
-                                                                                  LookUp(
-                                                                                      colProjects,
-                                                                                      ProjectID = _projectID
-                                                                                  )
-                                                                          },
-                                                                          Patch(
-                                                                              colProjects,
-                                                                              _project,
-                                                                              {
-                                                                                  VotedUserCount:
-                                                                                      Coalesce(
-                                                                                          _project.VotedUserCount,
-                                                                                          0
-                                                                                      ) + 1
-                                                                              }
-                                                                          )
-                                                                      );
-
-                                                                      Patch(
-                                                                          colViewProjects,
-                                                                          LookUp(
-                                                                              colViewProjects,
-                                                                              ProjectID = _projectID
-                                                                          ),
-                                                                          {
-                                                                              VotedUserCount:
-                                                                                  Coalesce(
-                                                                                      LookUp(
-                                                                                          colViewProjects,
-                                                                                          ProjectID = _projectID,
-                                                                                          VotedUserCount
-                                                                                      ),
-                                                                                      0
-                                                                                  ) + 1
-                                                                      }
-                                                                  )
-                                                              )
+                                                                  VoteID: If(IsBlank(_existingRecord), Coalesce(Max(colVotes, VoteID), 0) + 1, _existingRecord.VoteID),
+                                                                  ProjectID: _projectID,
+                                                                  VoterNameEmail: UserNameRef,
+                                                                  Reaction1: If(_targetIdx = 1, _newVal, Coalesce(_existingRecord.Reaction1, false)),
+                                                                  Reaction2: If(_targetIdx = 2, _newVal, Coalesce(_existingRecord.Reaction2, false)),
+                                                                  Reaction3: If(_targetIdx = 3, _newVal, Coalesce(_existingRecord.Reaction3, false)),
+                                                                  Reaction4: If(_targetIdx = 4, _newVal, Coalesce(_existingRecord.Reaction4, false)),
+                                                                  Reaction5: If(_targetIdx = 5, _newVal, Coalesce(_existingRecord.Reaction5, false)),
+                                                                  Reaction6: If(_targetIdx = 6, _newVal, Coalesce(_existingRecord.Reaction6, false)),
+                                                                  Reaction7: If(_targetIdx = 7, _newVal, Coalesce(_existingRecord.Reaction7, false)),
+                                                                  Reaction8: If(_targetIdx = 8, _newVal, Coalesce(_existingRecord.Reaction8, false)),
+                                                                  Reaction9: If(_targetIdx = 9, _newVal, Coalesce(_existingRecord.Reaction9, false)),
+                                                                  Comment: Coalesce(_existingRecord.Comment, ""),
+                                                                  VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                                              }
                                                           )
+                                                      },
+
+                                                      Patch(
+                                                          colViewProjects,
+                                                          LookUp(colViewProjects, ProjectID = _projectID),
+                                                          {
+                                                              UserVote: _updatedVote,
+                                                              TotalSum1: If(_targetIdx = 1, Max(0, Coalesce(_project.TotalSum1, 0) + _delta), Coalesce(_project.TotalSum1, 0)),
+                                                              TotalSum2: If(_targetIdx = 2, Max(0, Coalesce(_project.TotalSum2, 0) + _delta), Coalesce(_project.TotalSum2, 0)),
+                                                              TotalSum3: If(_targetIdx = 3, Max(0, Coalesce(_project.TotalSum3, 0) + _delta), Coalesce(_project.TotalSum3, 0)),
+                                                              TotalSum4: If(_targetIdx = 4, Max(0, Coalesce(_project.TotalSum4, 0) + _delta), Coalesce(_project.TotalSum4, 0)),
+                                                              TotalSum5: If(_targetIdx = 5, Max(0, Coalesce(_project.TotalSum5, 0) + _delta), Coalesce(_project.TotalSum5, 0))
+                                                          }
+                                                      );
+
+                                                      If(
+                                                          IsBlank(_existingRecord),
+                                                          UpdateIf(colProjects, ProjectID = _projectID, { VotedUserCount: Coalesce(VotedUserCount, 0) + 1 });
+                                                          UpdateIf(colViewProjects, ProjectID = _project.ProjectID, { VotedUserCount: Coalesce(VotedUserCount, 0) + 1 });
+                                                          UpdateIf(colTotalProgress, true, {
+                                                              VotedCount: Coalesce(VotedCount, 0) + 1,
+                                                              Progress: If(Coalesce(TotalCount, 0) > 0, (Coalesce(VotedCount, 0) + 1) / TotalCount * 100, 0)
+                                                          });
+                                                          UpdateIf(colClassProgress, Class = _project.Class, {
+                                                              VotedCount: Coalesce(VotedCount, 0) + 1,
+                                                              Progress: If(Coalesce(TotalCount, 0) > 0, (Coalesce(VotedCount, 0) + 1) / TotalCount * 100, 0)
+                                                          });
+                                                          UpdateIf(colCategoryProgress, Category = _project.Category, {
+                                                              VotedCount: Coalesce(VotedCount, 0) + 1,
+                                                              Progress: If(Coalesce(TotalCount, 0) > 0, (Coalesce(VotedCount, 0) + 1) / TotalCount * 100, 0)
+                                                          })
                                                       )
-                                                  ));
-                                                PressedFill: =RGBA(0, 120, 212, 0.5)
-                                                Width: =Parent.Width
+                                                  )
+                                              )
+                                          )
+                                      );
+                                    PressedBorderColor: =RGBA(0, 69, 120, 1)
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =RGBA(16, 110, 190, 1)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: =
+                                    Visible: =false
+                                    Width: =Max(4,Parent.Height*0.02)
+                                    X: =40
+                                    Y: =40
                         - Container_Comment:
                             Control: GroupContainer@1.5.0
                             Variant: AutoLayout
@@ -2264,7 +1695,7 @@ Screens:
                                     LayoutGap: =Container_View_Title.RadiusTopLeft
                                     Width: =Container_View_Title.Width
                                   Children:
-                                    - Button_CommentInput_1:
+                                    - Button_CommentInput_xStr:
                                         Control: ModernButton@1.0.0
                                         Properties:
                                           Align: =Align.Center
@@ -2286,11 +1717,30 @@ Screens:
                                                             ProjectID = ThisItem.ProjectID,
                                                             EditComment
                                                         )
-                                                        & Self.Text
+                                                        & varButton_CommentInput_xStr
                                                 }
                                             );
 
                                             Reset(TextInput_Comment)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =Self.Height*0.7
+                                          Text: ="A"
+                                          Visible: =false
+                                          Width: =Self.Height
+                                    - Button_CommentInput_1:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          Align: =Align.Center
+                                          Color: =RGBA(0, 0, 0, 1)
+                                          Height: =Container_CommentInput.Height
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          OnSelect: |
+                                            =UpdateContext({varButton_CommentInput_xStr : Self.Text});
+                                            Select(Button_CommentInput_xStr);
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
@@ -2307,25 +1757,9 @@ Screens:
                                           Height: =Container_CommentInput.Height
                                           LayoutMinHeight: =16
                                           LayoutMinWidth: =16
-                                          OnSelect: |-
-                                            =Patch(
-                                                colEditComment,
-                                                LookUp(
-                                                    colEditComment,
-                                                    ProjectID = ThisItem.ProjectID
-                                                ),
-                                                {
-                                                    EditComment:
-                                                        LookUp(
-                                                            colEditComment,
-                                                            ProjectID = ThisItem.ProjectID,
-                                                            EditComment
-                                                        )
-                                                        & Self.Text
-                                                }
-                                            );
-
-                                            Reset(TextInput_Comment)
+                                          OnSelect: |
+                                            =UpdateContext({varButton_CommentInput_xStr : Self.Text});
+                                            Select(Button_CommentInput_xStr);
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
@@ -2342,25 +1776,9 @@ Screens:
                                           Height: =Container_CommentInput.Height
                                           LayoutMinHeight: =16
                                           LayoutMinWidth: =16
-                                          OnSelect: |-
-                                            =Patch(
-                                                colEditComment,
-                                                LookUp(
-                                                    colEditComment,
-                                                    ProjectID = ThisItem.ProjectID
-                                                ),
-                                                {
-                                                    EditComment:
-                                                        LookUp(
-                                                            colEditComment,
-                                                            ProjectID = ThisItem.ProjectID,
-                                                            EditComment
-                                                        )
-                                                        & Self.Text
-                                                }
-                                            );
-
-                                            Reset(TextInput_Comment)
+                                          OnSelect: |
+                                            =UpdateContext({varButton_CommentInput_xStr : Self.Text});
+                                            Select(Button_CommentInput_xStr);
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
@@ -2376,25 +1794,9 @@ Screens:
                                           Height: =Container_CommentInput.Height
                                           LayoutMinHeight: =16
                                           LayoutMinWidth: =16
-                                          OnSelect: |-
-                                            =Patch(
-                                                colEditComment,
-                                                LookUp(
-                                                    colEditComment,
-                                                    ProjectID = ThisItem.ProjectID
-                                                ),
-                                                {
-                                                    EditComment:
-                                                        LookUp(
-                                                            colEditComment,
-                                                            ProjectID = ThisItem.ProjectID,
-                                                            EditComment
-                                                        )
-                                                        & Self.Text
-                                                }
-                                            );
-
-                                            Reset(TextInput_Comment)
+                                          OnSelect: |
+                                            =UpdateContext({varButton_CommentInput_xStr : Self.Text});
+                                            Select(Button_CommentInput_xStr);
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
@@ -2411,25 +1813,9 @@ Screens:
                                           Height: =Container_CommentInput.Height
                                           LayoutMinHeight: =16
                                           LayoutMinWidth: =16
-                                          OnSelect: |-
-                                            =Patch(
-                                                colEditComment,
-                                                LookUp(
-                                                    colEditComment,
-                                                    ProjectID = ThisItem.ProjectID
-                                                ),
-                                                {
-                                                    EditComment:
-                                                        LookUp(
-                                                            colEditComment,
-                                                            ProjectID = ThisItem.ProjectID,
-                                                            EditComment
-                                                        )
-                                                        & Self.Text
-                                                }
-                                            );
-
-                                            Reset(TextInput_Comment)
+                                          OnSelect: |
+                                            =UpdateContext({varButton_CommentInput_xStr : Self.Text});
+                                            Select(Button_CommentInput_xStr);
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
@@ -2457,6 +1843,7 @@ Screens:
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutMinHeight: =16
                   LayoutMinWidth: =16
+                  LayoutOverflowY: =LayoutOverflow.Scroll
                   PaddingBottom: =8
                   PaddingLeft: =8
                   PaddingRight: =11.60
@@ -2472,6 +1859,14 @@ Screens:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
                       Properties:
+                        FillPortions: =0
+                        Height: |-
+                          =Max(
+                              Parent.Height,
+                              Gallery_SortTypeSelector.Y +
+                              Gallery_SortTypeSelector.Height +
+                              Parent.PaddingBottom
+                          )
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutGap: =Max(8, Round(App.Width * 0.006, 0))
