@@ -572,6 +572,10 @@ Screens:
                                                                         "TotalSum3", _proj.TotalSum3,
                                                                         "TotalSum4", _proj.TotalSum4,
                                                                         "TotalSum5", _proj.TotalSum5,
+                                                                        "TotalSum6", _proj.TotalSum6,
+                                                                        "TotalSum7", _proj.TotalSum7,
+                                                                        "TotalSum8", _proj.TotalSum8,
+                                                                        "TotalSum9", _proj.TotalSum9,
                                                                         0
                                                                     ),
                                                                     0
@@ -1462,7 +1466,11 @@ Screens:
                                                               TotalSum2: If(_targetIdx = 2, Max(0, Coalesce(_project.TotalSum2, 0) + _delta), Coalesce(_project.TotalSum2, 0)),
                                                               TotalSum3: If(_targetIdx = 3, Max(0, Coalesce(_project.TotalSum3, 0) + _delta), Coalesce(_project.TotalSum3, 0)),
                                                               TotalSum4: If(_targetIdx = 4, Max(0, Coalesce(_project.TotalSum4, 0) + _delta), Coalesce(_project.TotalSum4, 0)),
-                                                              TotalSum5: If(_targetIdx = 5, Max(0, Coalesce(_project.TotalSum5, 0) + _delta), Coalesce(_project.TotalSum5, 0))
+                                                              TotalSum5: If(_targetIdx = 5, Max(0, Coalesce(_project.TotalSum5, 0) + _delta), Coalesce(_project.TotalSum5, 0)),
+                                                              TotalSum6: If(_targetIdx = 6, Max(0, Coalesce(_project.TotalSum6, 0) + _delta), Coalesce(_project.TotalSum6, 0)),
+                                                              TotalSum7: If(_targetIdx = 7, Max(0, Coalesce(_project.TotalSum7, 0) + _delta), Coalesce(_project.TotalSum7, 0)),
+                                                              TotalSum8: If(_targetIdx = 8, Max(0, Coalesce(_project.TotalSum8, 0) + _delta), Coalesce(_project.TotalSum8, 0)),
+                                                              TotalSum9: If(_targetIdx = 9, Max(0, Coalesce(_project.TotalSum9, 0) + _delta), Coalesce(_project.TotalSum9, 0))
                                                           }
                                                       );
 
@@ -1598,77 +1606,50 @@ Screens:
                                           Height: =Parent.Height-Parent.PaddingBottom-Parent.PaddingTop
                                           Icon: ="Send"
                                           LayoutMinWidth: =16
-                                          OnSelect: |-
+                                          OnSelect: |
                                             =With(
                                                 {
                                                     _projectID: ThisItem.ProjectID,
                                                     _comment: TextInput_Comment.Text,
-                                                    _existingRecord:
-                                                        LookUp(
-                                                            colVotes,
-                                                            VoterNameEmail = UserNameRef &&
-                                                            ProjectID = ThisItem.ProjectID
-                                                        )
+                                                    _existingRecord: LookUp(colVotes, VoterNameEmail = UserNameRef && ProjectID = ThisItem.ProjectID)
                                                 },
                                                 With(
                                                     {
-                                                        _updatedVote:
-                                                            Patch(
-                                                                colVotes,
-                                                                If(
-                                                                    IsBlank(_existingRecord),
-                                                                    Defaults(colVotes),
-                                                                    _existingRecord
-                                                                ),
-                                                                {
-                                                                    VoteID:
-                                                                        If(
-                                                                            IsBlank(_existingRecord),
-                                                                            Coalesce(Max(colVotes, VoteID), 0) + 1,
-                                                                            _existingRecord.VoteID
-                                                                        ),
-                                                                    VoterNameEmail: UserNameRef,
-                                                                    ProjectID: _projectID,
-                                                                    Comment: _comment,
-                                                                    VoteDate:
-                                                                        If(
-                                                                            IsBlank(_existingRecord),
-                                                                            Now(),
-                                                                            _existingRecord.VoteDate
-                                                                        )
-                                                                }
-                                                            )
+                                                        _updatedVote: Patch(
+                                                            colVotes,
+                                                            If(IsBlank(_existingRecord), Defaults(colVotes), _existingRecord),
+                                                            {
+                                                                VoteID: If(IsBlank(_existingRecord), Coalesce(Max(colVotes, VoteID), 0) + 1, _existingRecord.VoteID),
+                                                                VoterNameEmail: UserNameRef,
+                                                                ProjectID: _projectID,
+                                                                Comment: _comment,
+                                                                VoteDate: If(IsBlank(_existingRecord), Now(), _existingRecord.VoteDate)
+                                                            }
+                                                        ),
+                                                        _project: LookUp(colViewProjects, ProjectID = _projectID)
                                                     },
                                                     Patch(
                                                         colViewProjects,
-                                                        LookUp(
-                                                            colViewProjects,
-                                                            ProjectID = _projectID
-                                                        ),
-                                                        {
-                                                            UserVote: _updatedVote
-                                                        }
+                                                        LookUp(colViewProjects, ProjectID = _projectID),
+                                                        { UserVote: _updatedVote }
                                                     );
 
                                                     If(
                                                         IsBlank(_existingRecord),
-                                                        UpdateIf(
-                                                            colProjects,
-                                                            ProjectID = _projectID,
-                                                            {
-                                                                VotedUserCount:
-                                                                    Coalesce(VotedUserCount, 0) + 1
-                                                            }
-                                                        );
-
-                                                        UpdateIf(
-                                                            colViewProjects,
-                                                            ProjectID = _projectID,
-                                                            {
-                                                                VotedUserCount:
-                                                                    Coalesce(VotedUserCount, 0) + 1
-                                                            }
-                                                        )
+                                                        UpdateIf(colProjects, ProjectID = _projectID, { VotedUserCount: Coalesce(VotedUserCount, 0) + 1 });
+                                                        UpdateIf(colViewProjects, ProjectID = _projectID, { VotedUserCount: Coalesce(VotedUserCount, 0) + 1 });
+                                                        UpdateIf(colTotalProgress, true, {
+                                                            VotedCount: Coalesce(VotedCount, 0) + 1,
+                                                            Progress: If(Coalesce(TotalCount, 0) > 0, (Coalesce(VotedCount, 0) + 1) / TotalCount * 100, 0)
+                                                        });
+                                                        UpdateIf(colClassProgress, Class = _project.Class, {
+                                                            VotedCount: Coalesce(VotedCount, 0) + 1,
+                                                            Progress: If(Coalesce(TotalCount, 0) > 0, (Coalesce(VotedCount, 0) + 1) / TotalCount * 100, 0)
+                                                        });
+                                                        UpdateIf(colCategoryProgress, Category = _project.Category, {
+                                                            VotedCount: Coalesce(VotedCount, 0) + 1,
+                                                            Progress: If(Coalesce(TotalCount, 0) > 0, (Coalesce(VotedCount, 0) + 1) / TotalCount * 100, 0)
+                                                        })
                                                     )
                                                 )
                                             );
